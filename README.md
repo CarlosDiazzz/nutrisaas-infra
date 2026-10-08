@@ -19,7 +19,7 @@ Completa todos los valores de `.env` (nunca se sube). `DB_USER`/`DB_PASSWORD` de
 
 ## Levantar todo
 
-**Sin override** (imágenes publicadas en `ghcr.io/nutrisaas`, etiqueta `develop` por defecto):
+**Sin override** (imágenes publicadas en `ghcr.io/carlosdiazzz`, etiqueta `develop` por defecto):
 
 ```bash
 docker compose up -d

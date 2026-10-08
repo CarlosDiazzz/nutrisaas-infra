@@ -16,7 +16,7 @@ services:
     # Sin "ports": la base de datos solo es accesible dentro de la red de Docker.
 
   backend:
-    image: ghcr.io/nutrisaas/nutrisaas-backend:${BACKEND_TAG:-develop}
+    image: ghcr.io/carlosdiazzz/nutrisaas-backend:${BACKEND_TAG:-develop}
     restart: unless-stopped
     depends_on:
       db:
@@ -31,7 +31,7 @@ services:
       - "8080:8080"
 
   web:
-    image: ghcr.io/nutrisaas/nutrisaas-web:${WEB_TAG:-develop}
+    image: ghcr.io/carlosdiazzz/nutrisaas-web:${WEB_TAG:-develop}
     restart: unless-stopped
     depends_on:
       - backend

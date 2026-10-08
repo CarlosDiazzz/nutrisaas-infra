@@ -1,0 +1,12 @@
+# Override para desarrollo: construye backend y web desde los repos hermanos
+# (../nutrisaas-backend y ../nutrisaas-web) en lugar de bajar imágenes de ghcr.io.
+services:
+  backend:
+    build:
+      context: ../nutrisaas-backend
+  web:
+    build:
+      context: ../nutrisaas-web
+      args:
+        # Vite incrusta esta URL en el build; es la que usa el navegador para llegar al backend.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}

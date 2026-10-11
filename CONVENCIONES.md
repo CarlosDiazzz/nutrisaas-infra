@@ -100,7 +100,7 @@ log.info("Paciente {} registrado", paciente.getId());
 ## 5. Reglas de infraestructura (nutrisaas-infra)
 
 - Toda configuración por variables de entorno; `.env.example` siempre actualizado y sin valores reales.
-- Imágenes con versión fija (`postgres:16`, no `latest`).
+- Imágenes con versión fija (`postgres:18`, no `latest`).
 - Contenedores con usuario no root y solo los puertos necesarios expuestos; la base de datos no se expone a internet en producción.
 - Datos persistentes en volúmenes con nombre.
 - Scripts con `set -euo pipefail` y comentario de uso al inicio.
@@ -113,7 +113,7 @@ environment:
   POSTGRES_PASSWORD: admin123
 
 # Correcto
-image: postgres:16
+image: postgres:18
 environment:
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 ```

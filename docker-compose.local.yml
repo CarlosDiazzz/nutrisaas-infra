@@ -1,9 +1,25 @@
 # Override para desarrollo: construye backend y web desde los repos hermanos
 # (../nutrisaas-backend y ../nutrisaas-web) en lugar de bajar imágenes de ghcr.io.
 services:
+  db:
+    ports:
+      # Solo en el equipo local. Si el 5432 está ocupado, define DB_PORT en .env.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      # SMTP en 1025 solo dentro de la red de Docker; la interfaz web, solo en local.
+      - "127.0.0.1:8025:8025"
   backend:
     build:
       context: ../nutrisaas-backend
+    depends_on:
+      - mailpit
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_REMITENTE: ${MAIL_REMITENTE:-no-responder@nutrisaas.local}
   web:
     build:
       context: ../nutrisaas-web

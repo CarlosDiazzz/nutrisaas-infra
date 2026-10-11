@@ -28,7 +28,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
       CORS_ORIGINS: ${CORS_ORIGINS:?Define CORS_ORIGINS en .env}
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
 
   web:
     image: ghcr.io/carlosdiazzz/nutrisaas-web:${WEB_TAG:-develop}

@@ -32,6 +32,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_REMITENTE: ${MAIL_REMITENTE:-}
+      # La cookie de renovación solo viaja por HTTPS; en local (HTTP) se desactiva en docker-compose.local.yml.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

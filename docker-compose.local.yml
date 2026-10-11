@@ -20,6 +20,7 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       MAIL_REMITENTE: ${MAIL_REMITENTE:-no-responder@nutrisaas.local}
+      COOKIE_SECURE: "false"
   web:
     build:
       context: ../nutrisaas-web

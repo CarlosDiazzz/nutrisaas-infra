@@ -160,7 +160,7 @@ Una relación está en 3FN cuando ningún atributo que no es llave depende de ot
 | grupos_alimento | {id}, {nombre}, {orden} | id → nombre, orden | FNBC |
 | subgrupos_alimento | {id}, {grupo_id, nombre} | id → grupo, nombre, kcal, P, L, HC | FNBC |
 | unidades_medida | {id}, {nombre}, {abreviatura} | id → nombre, abreviatura | FNBC |
-| alimentos | {id}, {subgrupo_id, nombre} | id → subgrupo, nombre, cantidad, unidad, pesos | FNBC |
+| alimentos | {id}, {consultorio_id, subgrupo_id, nombre}, {consultorio_id, fuente, fuente_id} | id → subgrupo, nombre, cantidad, unidad, pesos, fuente, nutrientes por 100 g; fuente = SMAE ⇔ consultorio_id nulo | FNBC |
 | tiempos_comida | {codigo}, {nombre}, {orden} | codigo → nombre, orden | FNBC |
 | planes_alimentacion | {id} | id → paciente, nutriólogo, consulta base, fórmula, factor, kcal, P%, L%, vigencia | FNBC* |
 | distribucion_equivalentes | {plan_id, tiempo_comida, subgrupo_id} | llave → equivalentes | FNBC* |
@@ -318,6 +318,18 @@ El backend tendría que ejecutar `SET LOCAL app.consultorio_id = …` al inicio 
 - **Identidad:** `@GeneratedValue(strategy = GenerationType.IDENTITY)`, compatible con `GENERATED ALWAYS AS IDENTITY`.
 - **Fechas:** `Instant` para `TIMESTAMPTZ` y `LocalDate` para `DATE`. La conversión a la zona del consultorio se hace al mostrar los datos.
 - **`ddl-auto=validate`** en desarrollo y pruebas, para que Hibernate verifique que las entidades coinciden con las migraciones. Nunca usar `update`.
+
+---
+
+## 8.1 V2_2: catálogo global más extensiones por consultorio (Sprint 2, HU-22)
+
+La migración `V2_2__alimentos_importados.sql` convierte `alimentos` en el catálogo global del SMAE **más** los alimentos que cada consultorio importa de bases abiertas (USDA FoodData Central, Open Food Facts) o captura a mano.
+
+- **Por qué `consultorio_id` es nulo en esta tabla.** El SMAE es un catálogo compartido por todos los consultorios y no tiene dueño; duplicarlo por consultorio sería redundancia. Los alimentos importados o propios sí pertenecen a un consultorio. Una sola tabla con `consultorio_id` nulo evita dos tablas con la misma forma. Es la excepción a la regla de la sección 4 (toda tabla de un consultorio lleva `consultorio_id NOT NULL`): aquí la llave nula significa «global».
+- **Dependencia funcional nueva.** `fuente = 'SMAE' ⇔ consultorio_id IS NULL` (restricción `alimentos_global_solo_smae`): el ámbito del alimento queda determinado por su fuente. Además, `(consultorio_id, fuente, fuente_id)` identifica un alimento externo dentro de un consultorio (un consultorio no lo importa dos veces) y `fuente_id` es obligatorio para lo importado.
+- **Los nutrientes por 100 g no son datos derivados.** `energia_kcal_100g`, `proteina_g_100g`, `lipidos_g_100g` y `hidratos_g_100g` son atributos del alimento tal como los publica la fuente. Los gramos del equivalente sí se calculan al importar, pero se guardan como `cantidad` y `unidad` (decisión clínica del nutriólogo, ajustable).
+- **Unicidad.** `UNIQUE NULLS NOT DISTINCT (consultorio_id, subgrupo_id, nombre)` reemplaza a `UNIQUE (subgrupo_id, nombre)`; con `NULLS NOT DISTINCT` dos alimentos globales con el mismo nombre también chocan. El índice de la fuente es **parcial** (`WHERE fuente_id IS NOT NULL`): los alimentos del SMAE y los propios no tienen `fuente_id` y, sin el filtro, todos los globales colisionarían entre sí.
+- **Aislamiento.** `menu_alimentos.alimento_id` referencia `alimentos(id)` sin consultorio, así que la base por sí sola no impide que un menú use un alimento de otro consultorio. El servicio valida que el alimento sea global o del consultorio del JWT (404 en otro caso).
 
 ---
 

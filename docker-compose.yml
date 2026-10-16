@@ -32,6 +32,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_REMITENTE: ${MAIL_REMITENTE:-}
+      FDC_API_KEY: ${FDC_API_KEY:-}
+      OFF_CONTACTO: ${OFF_CONTACTO:-}
       # La cookie de renovación solo viaja por HTTPS; en local (HTTP) se desactiva en docker-compose.local.yml.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       # Cron (con segundos) de la tarea de recordatorios; por defecto, al inicio de cada hora.

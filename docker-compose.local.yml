@@ -21,6 +21,8 @@ services:
       SMTP_PORT: 1025
       MAIL_REMITENTE: ${MAIL_REMITENTE:-no-responder@nutrisaas.local}
       COOKIE_SECURE: "false"
+      # Perfil dev: además de las migraciones carga los alimentos de desarrollo del catálogo SMAE. Nunca en producción.
+      SPRING_PROFILES_ACTIVE: dev
   web:
     build:
       context: ../nutrisaas-web

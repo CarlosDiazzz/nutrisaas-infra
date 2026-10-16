@@ -26,7 +26,7 @@ fi
 psql_db() { $PSQL_BASE "$@"; }
 
 psql_db -q -d postgres -c "DROP DATABASE IF EXISTS $DB;" -c "CREATE DATABASE $DB;"
-for f in migraciones/V1__*.sql migraciones/V2__*.sql migraciones/V3__*.sql; do
+for f in migraciones/V1__*.sql migraciones/V2__*.sql migraciones/V2_[0-9]*__*.sql migraciones/V3__*.sql; do
   # "-f -" lee de stdin: funciona igual en local y dentro del contenedor.
   psql_db -q -v ON_ERROR_STOP=1 -d "$DB" -f - < "$f"
   echo "Migración aplicada: $f"

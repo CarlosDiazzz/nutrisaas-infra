@@ -1,4 +1,4 @@
-// NutriSaaS — modelo de datos (generado desde la base migrada V1–V3)
+// NutriSaaS — modelo de datos (V1–V3 más V2_2, HU-22)
 // Pegar en https://dbdiagram.io para visualizar
 
 Table consultorios {
@@ -230,8 +230,18 @@ Table alimentos {
   peso_bruto_g numeric(6,1)
   peso_neto_g numeric(6,1)
   activo boolean [not null]
+  consultorio_id bigint [note: 'NULL = catálogo global del SMAE; con valor = importado o propio de ese consultorio (V2_2)']
+  fuente varchar(20) [not null, note: 'SMAE | USDA_FDC | OPEN_FOOD_FACTS | PROPIO']
+  fuente_id varchar(40) [note: 'fdcId de USDA o código de barras de Open Food Facts']
+  energia_kcal_100g numeric(6,2)
+  proteina_g_100g numeric(6,2)
+  lipidos_g_100g numeric(6,2)
+  hidratos_g_100g numeric(6,2)
+  importado_en timestamptz
   indexes {
-    (subgrupo_id, nombre) [unique]
+    (consultorio_id, subgrupo_id, nombre) [unique, note: 'NULLS NOT DISTINCT']
+    (consultorio_id, fuente, fuente_id) [unique, note: 'parcial: WHERE fuente_id IS NOT NULL']
+    consultorio_id
   }
 }
 
@@ -369,6 +379,7 @@ Ref: mediciones.(consultorio_id, consulta_id) > consultas.(consultorio_id, id)
 Ref: subgrupos_alimento.grupo_id > grupos_alimento.id
 Ref: alimentos.subgrupo_id > subgrupos_alimento.id
 Ref: alimentos.unidad_id > unidades_medida.id
+Ref: alimentos.consultorio_id > consultorios.id
 Ref: planes_alimentacion.consultorio_id > consultorios.id
 Ref: planes_alimentacion.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
 Ref: planes_alimentacion.(consultorio_id, nutriologo_id) > nutriologos.(consultorio_id, usuario_id)

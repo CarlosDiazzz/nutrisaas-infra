@@ -1,0 +1,108 @@
+classDiagram
+    direction TB
+    class PlanController
+    class MenuController
+    class PlanGestionController
+    class PlanService {
+        <<interface>>
+    }
+    class MenuService {
+        <<interface>>
+    }
+    class PlanGestionService {
+        <<interface>>
+    }
+    class PlanPdfService {
+        <<interface>>
+    }
+    class PlanServiceImpl
+    class MenuServiceImpl
+    class PlanGestionServiceImpl
+    class PlanPdfServiceImpl
+    PlanController --> PlanService
+    PlanController --> PlanPdfService
+    MenuController --> MenuService
+    PlanGestionController --> PlanGestionService
+    PlanService <|.. PlanServiceImpl
+    MenuService <|.. MenuServiceImpl
+    PlanGestionService <|.. PlanGestionServiceImpl
+    PlanPdfService <|.. PlanPdfServiceImpl
+    class DuplicadorPlan {
+        +comoPlantilla(origen, nombre) PlanAlimentacion
+        +paraPaciente(origen, pacienteId, nombre) PlanAlimentacion
+    }
+    PlanServiceImpl --> DuplicadorPlan
+    PlanGestionServiceImpl --> DuplicadorPlan
+    class ReglasAlergenos {
+        +avisos(sustancias, alimento, subgrupo) List~Aviso~
+    }
+    MenuServiceImpl --> ReglasAlergenos
+    class GeneradorPdfPlan {
+        <<interface>>
+        +generar(PlanPdfModelo) byte[]
+    }
+    class OpenHtmlToPdfGeneradorPlan
+    GeneradorPdfPlan <|.. OpenHtmlToPdfGeneradorPlan
+    PlanPdfServiceImpl --> GeneradorPdfPlan
+    class PlanAlimentacion {
+        <<entity>>
+        consultorioId
+        pacienteId
+        nutriologoId
+        formulaGeb
+        factorActividad
+        kcalObjetivo
+        proteinaPct
+        lipidosPct
+        vigenteDesde
+        vigenteHasta
+        +estado(hoy) EstadoPlan
+        +esEditable() boolean
+        +puedeModificarla(usuarioId) boolean
+        +activar(desde)
+        +cerrar(hasta)
+    }
+    class EstadoPlan {
+        <<enumeration>>
+        PLANTILLA
+        BORRADOR
+        PROGRAMADO
+        VIGENTE
+        FINALIZADO
+    }
+    class DistribucionEquivalente {
+        <<entity>>
+        planId
+        tiempoComida
+        subgrupoId
+        equivalentes
+    }
+    class MenuAlimento {
+        <<entity>>
+        planId
+        diaSemana
+        tiempoComida
+        alimentoId
+        equivalentes
+    }
+    PlanAlimentacion ..> EstadoPlan
+    PlanAlimentacion "1" <-- "*" DistribucionEquivalente
+    PlanAlimentacion "1" <-- "*" MenuAlimento
+    class PlanRepository
+    class DistribucionRepository
+    class MenuRepository
+    PlanServiceImpl --> PlanRepository
+    PlanServiceImpl --> DistribucionRepository
+    MenuServiceImpl --> MenuRepository
+    PlanRepository ..> PlanAlimentacion
+    DistribucionRepository ..> DistribucionEquivalente
+    MenuRepository ..> MenuAlimento
+    class CalculadoraDistribucion {
+        <<calculos.dominio>>
+    }
+    class CatalogoService {
+        <<catalogo>>
+    }
+    PlanServiceImpl ..> CalculadoraDistribucion
+    PlanServiceImpl ..> CatalogoService
+    MenuServiceImpl ..> CatalogoService

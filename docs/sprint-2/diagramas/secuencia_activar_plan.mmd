@@ -1,0 +1,44 @@
+sequenceDiagram
+    actor N as Nutriólogo
+    participant W as Web (VistaPreviaPaso)
+    participant C as PlanController
+    participant S as PlanServiceImpl
+    participant R as ReintentoPorConflicto
+    participant T as TransactionTemplate
+    participant P as PlanRepository
+    participant B as PostgreSQL
+    participant G as BitacoraService
+    N->>W: Activar plan desde la fecha
+    W->>C: POST /api/planes/{id}/activar {desde}
+    C->>S: activar(id, desde)
+    S->>R: ejecutar(operación)
+    R->>T: execute(transacción nueva)
+    T->>S: activarEnTransaccion(id, desde)
+    S->>P: findByIdAndConsultorioId (404 si es de otro consultorio)
+    S->>S: ¿plantilla? 422 · ¿ya activo? 409 · ¿sin distribución? 422
+    S->>P: bloquearQueRigenDesde (SELECT … FOR UPDATE)
+    P->>B: planes del paciente que siguen rigiendo en la fecha
+    loop cada plan anterior
+        alt empieza el mismo día o después
+            S-->>C: ConflictoException 409
+        else empieza antes
+            S->>S: anterior.cerrar(desde − 1 día)
+            S->>P: saveAndFlush(anterior)
+        end
+    end
+    S->>S: plan.activar(desde)
+    S->>P: saveAndFlush(plan)
+    P->>B: UPDATE (restricción planes_un_vigente)
+    alt dos activaciones compiten (23P01)
+        B-->>S: exclusión violada
+        S-->>C: 409 (GlobalExceptionHandler)
+    else deadlock 40P01 / 40001
+        B-->>R: transacción cancelada
+        R->>T: reintenta hasta 3 veces
+    end
+    S->>G: registrarAlConfirmar(ACTIVAR_PLAN)
+    T-->>R: COMMIT
+    R-->>S: PlanResponse
+    S-->>C: PlanResponse (estado VIGENTE o PROGRAMADO)
+    C-->>W: 200
+    W-->>N: insignia nueva y editor en solo lectura

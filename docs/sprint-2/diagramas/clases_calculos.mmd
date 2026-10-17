@@ -1,0 +1,98 @@
+classDiagram
+    direction LR
+    class FormulaGeb {
+        <<interface>>
+        +codigo() String
+        +nombre() String
+        +calcular(Sexo, pesoKg, tallaCm, edadAnios) BigDecimal
+    }
+    class HarrisBenedict
+    class HarrisBenedictRevisada
+    class MifflinStJeor
+    FormulaGeb <|.. HarrisBenedict
+    FormulaGeb <|.. HarrisBenedictRevisada
+    FormulaGeb <|.. MifflinStJeor
+    class CatalogoFormulasGeb {
+        +porCodigo(String) FormulaGeb
+        +todas() List~FormulaGeb~
+    }
+    CatalogoFormulasGeb o-- FormulaGeb
+    class CalculadoraEnergia {
+        +get(geb, factor) BigDecimal
+        +validarFactor(factor)
+    }
+    class CalculadoraImc {
+        +imc(pesoKg, tallaCm) BigDecimal
+        +clasificar(imc) ClasificacionImc
+        +calcular(pesoKg, tallaCm) Imc
+    }
+    class ClasificacionImc {
+        <<enumeration>>
+        BAJO_PESO
+        NORMAL
+        PREOBESIDAD
+        OBESIDAD_I
+        OBESIDAD_II
+        OBESIDAD_III
+    }
+    class Imc {
+        <<record>>
+        valor
+        clasificacion
+    }
+    CalculadoraImc ..> Imc
+    Imc --> ClasificacionImc
+    class CalculadoraEdad {
+        +aniosCumplidos(nacimiento, fecha) int
+    }
+    class Sexo {
+        <<enumeration>>
+        MUJER
+        HOMBRE
+    }
+    FormulaGeb ..> Sexo
+    class DistribucionMacros {
+        <<record>>
+        kcal
+        proteinaPct
+        lipidosPct
+        +hidratosPct() BigDecimal
+        +gramosDe(Macronutriente) BigDecimal
+        +kcalDe(Macronutriente) BigDecimal
+        +avisos() List~AvisoRango~
+    }
+    class Macronutriente {
+        <<enumeration>>
+        PROTEINA
+        LIPIDOS
+        HIDRATOS
+    }
+    class AvisoRango {
+        <<record>>
+        macronutriente
+        porcentaje
+        porDebajo
+    }
+    DistribucionMacros ..> Macronutriente
+    DistribucionMacros ..> AvisoRango
+    class CalculadoraDistribucion {
+        +calcular(celdas, aportePorSubgrupo, DistribucionMacros) Resultado
+    }
+    class AporteNutricional {
+        <<record>>
+        energiaKcal
+        proteinaG
+        lipidosG
+        hidratosG
+    }
+    CalculadoraDistribucion ..> DistribucionMacros
+    CalculadoraDistribucion ..> AporteNutricional
+    class CalculadoraPorcionEquivalente {
+        +gramosPorEquivalente(subgrupo, por100g, referencia) Optional~BigDecimal~
+        +evaluar(subgrupo, por100g, gramos) ResultadoPorcion
+    }
+    CalculadoraPorcionEquivalente ..> AporteNutricional
+    class CalculoInvalidoException
+    DistribucionMacros ..> CalculoInvalidoException
+    CalculadoraEnergia ..> CalculoInvalidoException
+    CatalogoFormulasGeb ..> CalculoInvalidoException

@@ -1,0 +1,398 @@
+// NutriSaaS — modelo de datos (V1–V3 más V2_2, HU-22)
+// Pegar en https://dbdiagram.io para visualizar
+
+Table consultorios {
+  id bigint [pk, increment]
+  nombre varchar(150) [not null]
+  telefono varchar(10)
+  direccion varchar(255)
+  zona_horaria varchar(40) [not null]
+  estado varchar(20) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  Note: 'Inquilino (tenant) del SaaS. Toda la información clínica pertenece a un consultorio.'
+}
+
+Table horarios_atencion {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  dia_semana smallint [not null]
+  hora_inicio time [not null]
+  hora_fin time [not null]
+  Note: 'Un renglón por bloque de atención (1FN: el horario no se guarda como texto libre).'
+}
+
+Table usuarios {
+  id bigint [pk, increment]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  rol varchar(20) [not null]
+  activo boolean [not null]
+  intentos_fallidos smallint [not null]
+  bloqueado_hasta timestamptz
+  ultimo_acceso_en timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (id, rol) [unique]
+  }
+  Note: 'Cuenta de acceso. No contiene datos personales: solo credenciales y estado.'
+}
+
+Table administradores {
+  usuario_id bigint [pk]
+  rol varchar(20)
+  nombre varchar(100) [not null]
+  primer_apellido varchar(100) [not null]
+  segundo_apellido varchar(100)
+}
+
+Table nutriologos {
+  usuario_id bigint [pk]
+  rol varchar(20)
+  consultorio_id bigint [not null]
+  nombre varchar(100) [not null]
+  primer_apellido varchar(100) [not null]
+  segundo_apellido varchar(100)
+  cedula_profesional varchar(20) [unique]
+  especialidad varchar(100)
+  es_responsable boolean [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (consultorio_id, usuario_id) [unique]
+  }
+}
+
+Table refresh_tokens {
+  id bigint [pk, increment]
+  usuario_id bigint [not null]
+  familia uuid [not null]
+  token_hash char(64) [not null, unique]
+  expira_en timestamptz [not null]
+  usado_en timestamptz
+  revocado_en timestamptz
+  created_at timestamptz [not null]
+}
+
+Table pacientes {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  usuario_id bigint
+  usuario_rol varchar(20)
+  nombre varchar(100) [not null]
+  primer_apellido varchar(100) [not null]
+  segundo_apellido varchar(100)
+  fecha_nacimiento date [not null]
+  sexo char(1) [not null]
+  telefono varchar(10)
+  email_contacto varchar(150)
+  fecha_baja timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (consultorio_id, id) [unique]
+    (consultorio_id, usuario_id) [unique]
+  }
+}
+
+Table consentimientos_privacidad {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  version_aviso varchar(20) [not null]
+  medio varchar(10) [not null]
+  otorgado_en timestamptz [not null]
+  revocado_en timestamptz
+}
+
+Table niveles_actividad {
+  codigo varchar(20) [pk]
+  descripcion varchar(100) [not null]
+  factor_sugerido numeric(3,2) [not null]
+  orden smallint [not null, unique]
+}
+
+Table expedientes {
+  paciente_id bigint [pk]
+  consultorio_id bigint [not null]
+  antecedentes_heredofamiliares text
+  antecedentes_patologicos text
+  medicamentos text
+  habitos_alimentarios text
+  nivel_actividad varchar(20)
+  objetivo varchar(255)
+  updated_at timestamptz [not null]
+}
+
+Table alergias_paciente {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  sustancia varchar(100) [not null]
+  tipo varchar(15) [not null]
+  observaciones varchar(255)
+  indexes {
+    (paciente_id, sustancia) [unique]
+  }
+}
+
+Table citas {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  nutriologo_id bigint [not null]
+  inicio timestamptz [not null]
+  fin timestamptz [not null]
+  estado varchar(15) [not null]
+  motivo varchar(255)
+  recordatorio_enviado_en timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (id, paciente_id) [unique]
+  }
+}
+
+Table consultas {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  nutriologo_id bigint [not null]
+  cita_id bigint [unique]
+  fecha timestamptz [not null]
+  motivo varchar(255)
+  notas text
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (consultorio_id, id) [unique]
+    (id, paciente_id) [unique]
+  }
+}
+
+Table mediciones {
+  consulta_id bigint [pk]
+  consultorio_id bigint [not null]
+  peso_kg numeric(5,2) [not null]
+  talla_cm numeric(4,1) [not null]
+  cintura_cm numeric(4,1)
+  cadera_cm numeric(4,1)
+  porcentaje_grasa numeric(4,1)
+}
+
+Table bitacora_accesos {
+  id bigint [increment]
+  ocurrido_en timestamptz
+  usuario_id bigint
+  consultorio_id bigint
+  accion varchar(40) [not null]
+  recurso varchar(40)
+  recurso_id bigint
+  resultado varchar(10) [not null]
+  ip inet
+  indexes {
+    (ocurrido_en, id) [pk]
+  }
+}
+
+Table grupos_alimento {
+  id smallint [pk, increment]
+  nombre varchar(60) [not null, unique]
+  orden smallint [not null, unique]
+}
+
+Table subgrupos_alimento {
+  id smallint [pk, increment]
+  grupo_id smallint [not null]
+  nombre varchar(80) [not null]
+  energia_kcal numeric(5,1) [not null]
+  proteina_g numeric(4,1) [not null]
+  lipidos_g numeric(4,1) [not null]
+  hidratos_g numeric(4,1) [not null]
+  indexes {
+    (grupo_id, nombre) [unique]
+  }
+}
+
+Table unidades_medida {
+  id smallint [pk, increment]
+  nombre varchar(40) [not null, unique]
+  abreviatura varchar(10) [not null, unique]
+}
+
+Table alimentos {
+  id bigint [pk, increment]
+  subgrupo_id smallint [not null]
+  nombre varchar(120) [not null]
+  cantidad numeric(6,2) [not null]
+  unidad_id smallint [not null]
+  peso_bruto_g numeric(6,1)
+  peso_neto_g numeric(6,1)
+  activo boolean [not null]
+  consultorio_id bigint [note: 'NULL = catálogo global del SMAE; con valor = importado o propio de ese consultorio (V2_2)']
+  fuente varchar(20) [not null, note: 'SMAE | USDA_FDC | OPEN_FOOD_FACTS | PROPIO']
+  fuente_id varchar(40) [note: 'fdcId de USDA o código de barras de Open Food Facts']
+  energia_kcal_100g numeric(6,2)
+  proteina_g_100g numeric(6,2)
+  lipidos_g_100g numeric(6,2)
+  hidratos_g_100g numeric(6,2)
+  importado_en timestamptz
+  indexes {
+    (consultorio_id, subgrupo_id, nombre) [unique, note: 'NULLS NOT DISTINCT']
+    (consultorio_id, fuente, fuente_id) [unique, note: 'parcial: WHERE fuente_id IS NOT NULL']
+    consultorio_id
+  }
+}
+
+Table tiempos_comida {
+  codigo varchar(20) [pk]
+  nombre varchar(40) [not null, unique]
+  orden smallint [not null, unique]
+}
+
+Table planes_alimentacion {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint
+  nutriologo_id bigint [not null]
+  consulta_id bigint
+  nombre varchar(120) [not null]
+  formula_geb varchar(25) [not null]
+  factor_actividad numeric(3,2) [not null]
+  kcal_objetivo numeric(6,1) [not null]
+  proteina_pct numeric(4,1) [not null]
+  lipidos_pct numeric(4,1) [not null]
+  vigente_desde date
+  vigente_hasta date
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  indexes {
+    (consultorio_id, id) [unique]
+  }
+}
+
+Table distribucion_equivalentes {
+  consultorio_id bigint [not null]
+  plan_id bigint
+  tiempo_comida varchar(20)
+  subgrupo_id smallint
+  equivalentes numeric(4,1) [not null]
+  indexes {
+    (plan_id, tiempo_comida, subgrupo_id) [pk]
+  }
+}
+
+Table menu_alimentos {
+  consultorio_id bigint [not null]
+  plan_id bigint
+  dia_semana smallint
+  tiempo_comida varchar(20)
+  alimento_id bigint
+  equivalentes numeric(4,1) [not null]
+  indexes {
+    (plan_id, dia_semana, tiempo_comida, alimento_id) [pk]
+  }
+}
+
+Table invitaciones {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  email varchar(150) [not null]
+  token_hash char(64) [not null, unique]
+  expira_en timestamptz [not null]
+  aceptada_en timestamptz
+  revocada_en timestamptz
+  created_at timestamptz [not null]
+}
+
+Table registros_progreso {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  paciente_id bigint [not null]
+  fecha date [not null]
+  peso_kg numeric(5,2) [not null]
+  cintura_cm numeric(4,1)
+  notas varchar(255)
+  created_at timestamptz [not null]
+  indexes {
+    (paciente_id, fecha) [unique]
+  }
+}
+
+Table dispositivos_push {
+  id bigint [pk, increment]
+  usuario_id bigint [not null]
+  expo_push_token varchar(255) [not null, unique]
+  plataforma varchar(10) [not null]
+  created_at timestamptz [not null]
+  ultimo_uso_en timestamptz
+}
+
+Table notificaciones {
+  id bigint [pk, increment]
+  usuario_id bigint [not null]
+  titulo varchar(120) [not null]
+  mensaje varchar(500) [not null]
+  leida_en timestamptz
+  created_at timestamptz [not null]
+}
+
+Table planes_suscripcion {
+  id smallint [pk, increment]
+  nombre varchar(60) [not null, unique]
+  precio_mensual numeric(10,2) [not null]
+  max_pacientes integer
+  activo boolean [not null]
+}
+
+Table suscripciones {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  plan_id smallint [not null]
+  es_prueba boolean [not null]
+  precio_mensual numeric(10,2) [not null]
+  fecha_inicio date [not null]
+  fecha_fin date [not null]
+  cancelada_en timestamptz
+  created_at timestamptz [not null]
+}
+
+Ref: horarios_atencion.consultorio_id > consultorios.id
+Ref: administradores.(usuario_id, rol) > usuarios.(id, rol)
+Ref: nutriologos.consultorio_id > consultorios.id
+Ref: nutriologos.(usuario_id, rol) > usuarios.(id, rol)
+Ref: refresh_tokens.usuario_id > usuarios.id
+Ref: pacientes.consultorio_id > consultorios.id
+Ref: pacientes.(usuario_id, usuario_rol) > usuarios.(id, rol)
+Ref: consentimientos_privacidad.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: expedientes.nivel_actividad > niveles_actividad.codigo
+Ref: expedientes.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: alergias_paciente.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: citas.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: citas.(consultorio_id, nutriologo_id) > nutriologos.(consultorio_id, usuario_id)
+Ref: consultas.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: consultas.(consultorio_id, nutriologo_id) > nutriologos.(consultorio_id, usuario_id)
+Ref: consultas.(cita_id, paciente_id) > citas.(id, paciente_id)
+Ref: mediciones.(consultorio_id, consulta_id) > consultas.(consultorio_id, id)
+Ref: subgrupos_alimento.grupo_id > grupos_alimento.id
+Ref: alimentos.subgrupo_id > subgrupos_alimento.id
+Ref: alimentos.unidad_id > unidades_medida.id
+Ref: alimentos.consultorio_id > consultorios.id
+Ref: planes_alimentacion.consultorio_id > consultorios.id
+Ref: planes_alimentacion.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: planes_alimentacion.(consultorio_id, nutriologo_id) > nutriologos.(consultorio_id, usuario_id)
+Ref: planes_alimentacion.(consulta_id, paciente_id) > consultas.(id, paciente_id)
+Ref: distribucion_equivalentes.tiempo_comida > tiempos_comida.codigo
+Ref: distribucion_equivalentes.subgrupo_id > subgrupos_alimento.id
+Ref: distribucion_equivalentes.(consultorio_id, plan_id) > planes_alimentacion.(consultorio_id, id)
+Ref: menu_alimentos.tiempo_comida > tiempos_comida.codigo
+Ref: menu_alimentos.alimento_id > alimentos.id
+Ref: menu_alimentos.(consultorio_id, plan_id) > planes_alimentacion.(consultorio_id, id)
+Ref: invitaciones.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: registros_progreso.(consultorio_id, paciente_id) > pacientes.(consultorio_id, id)
+Ref: dispositivos_push.usuario_id > usuarios.id
+Ref: notificaciones.usuario_id > usuarios.id
+Ref: suscripciones.consultorio_id > consultorios.id
+Ref: suscripciones.plan_id > planes_suscripcion.id

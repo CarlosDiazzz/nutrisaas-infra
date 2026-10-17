@@ -1,13 +1,13 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:18
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env}
     volumes:
-      - nutrisaas_db_data:/var/lib/postgresql/data
+      - nutrisaas_db_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -27,6 +27,19 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
       CORS_ORIGINS: ${CORS_ORIGINS:?Define CORS_ORIGINS en .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_REMITENTE: ${MAIL_REMITENTE:-}
+      FDC_API_KEY: ${FDC_API_KEY:-}
+      OFF_CONTACTO: ${OFF_CONTACTO:-}
+      # La cookie de renovación solo viaja por HTTPS; en local (HTTP) se desactiva en docker-compose.local.yml.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Cron (con segundos) de la tarea de recordatorios; por defecto, al inicio de cada hora.
+      NUTRISAAS_RECORDATORIOS_CRON: ${RECORDATORIOS_CRON:-0 0 * * * *}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

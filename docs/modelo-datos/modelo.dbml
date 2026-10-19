@@ -1,4 +1,4 @@
-// NutriSaaS — modelo de datos (V1–V3 más V2_2, HU-22)
+// NutriSaaS — modelo de datos (V1–V3 más V2_2, V2_3 y V3_1)
 // Pegar en https://dbdiagram.io para visualizar
 
 Table consultorios {
@@ -333,6 +333,8 @@ Table dispositivos_push {
 Table notificaciones {
   id bigint [pk, increment]
   usuario_id bigint [not null]
+  tipo varchar(10) [not null, note: 'CITA, PLAN o PROGRESO (V3_1)']
+  referencia_id bigint [note: 'id de la cita o del plan (V3_1)']
   titulo varchar(120) [not null]
   mensaje varchar(500) [not null]
   leida_en timestamptz

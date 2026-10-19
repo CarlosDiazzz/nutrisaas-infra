@@ -40,6 +40,10 @@ services:
       NUTRISAAS_RECORDATORIOS_CRON: ${RECORDATORIOS_CRON:-0 0 * * * *}
       SMTP_AUTH: ${SMTP_AUTH:-false}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      # Token de acceso de EAS para enviar push; opcional (solo hace falta con la seguridad reforzada de Expo activada).
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      # Cron (con segundos) del recordatorio semanal de peso; la tarea decide por consultorio si es lunes a las 9:00.
+      NUTRISAAS_PROGRESO_SEMANAL_CRON: ${PROGRESO_SEMANAL_CRON:-0 0 * * * *}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 

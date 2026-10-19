@@ -1,0 +1,25 @@
+flowchart TD
+    Inicio([Abrir la app]) --> Sesion{¿Sesión guardada?}
+    Sesion -- No --> Login[Iniciar sesión]
+    Login -- Tengo un código --> Activar[Activar cuenta]
+    Activar --> Tabs
+    Login -- Correo y contraseña --> Tabs
+    Sesion -- Sí --> Tabs
+    subgraph Tabs[Pestañas de la app]
+        direction LR
+        T1[Inicio]
+        T2[Mi plan]
+        T3[Progreso]
+        T4[Perfil]
+    end
+    T1 -- Campana --> Avisos[Avisos]
+    T1 -- Tiempo de comida --> T2
+    T1 -- + Registrar --> Hoja[[Hoja Registrar mi peso]]
+    T3 -- Registrar o tocar un registro --> Hoja
+    Avisos -- Cita --> T1
+    Avisos -- Plan --> T2
+    Avisos -- Progreso --> Hoja
+    Push([Tocar una notificación]) -- CITA --> T1
+    Push -- PLAN --> T2
+    Push -- PROGRESO --> Hoja
+    T4 -- Cerrar sesión --> Login

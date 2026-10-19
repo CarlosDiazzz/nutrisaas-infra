@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor N as Nutrióloga
+    participant W as Web
+    participant S as PlanServiceImpl
+    participant AV as AvisoPlanActivado
+    participant NS as NotificacionServiceImpl
+    participant B as PostgreSQL
+    participant EV as ApplicationEventPublisher
+    participant L as EnvioPushListener (@Async)
+    participant X as ExpoPushAdaptador
+    participant E as Expo Push API
+    participant T as Teléfono de Ana
+    N->>W: Activar plan desde la fecha
+    W->>S: POST /api/planes/{id}/activar
+    Note over S,B: Transacción única
+    S->>B: cierra el plan anterior y activa el nuevo
+    S->>AV: avisar al paciente
+    AV->>NS: notificar(usuarioId, PLAN, «Tienes un plan nuevo», …)
+    NS->>B: INSERT notificaciones
+    NS->>EV: publica NotificacionCreada
+    S->>B: COMMIT
+    S-->>W: 200 plan activado
+    EV-->>L: AFTER_COMMIT (hilo pushExecutor)
+    L->>B: dispositivos del usuario
+    L->>X: enviar(mensajes)
+    X->>E: POST /--/api/v2/push/send (lotes ≤ 100, 5 s)
+    E-->>X: tickets
+    alt DeviceNotRegistered
+        L->>B: borra ese dispositivo
+    end
+    E->>T: notificación push
+    Note over L,E: Si el push falla, la activación y la bandeja ya quedaron guardadas

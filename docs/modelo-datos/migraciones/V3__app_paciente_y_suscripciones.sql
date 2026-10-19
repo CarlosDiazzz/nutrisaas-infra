@@ -1,9 +1,9 @@
 -- =====================================================================
 -- NutriSaaS · V3 · Aplicación móvil del paciente y suscripciones
--- (Sprints 3 y 4: HU-22 a HU-29)
+-- (Sprints 3 y 4: HU-23 a HU-30)
 -- =====================================================================
 
--- Invitación para que el paciente active su cuenta en la app (HU-22)
+-- Invitación para que el paciente active su cuenta en la app (HU-23)
 CREATE TABLE invitaciones (
   id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   consultorio_id  BIGINT       NOT NULL,
@@ -23,7 +23,7 @@ CREATE INDEX ix_invitaciones_paciente ON invitaciones (paciente_id);
 CREATE UNIQUE INDEX ux_invitaciones_pendiente ON invitaciones (paciente_id)
   WHERE aceptada_en IS NULL AND revocada_en IS NULL;
 
--- Peso y medidas capturados por el paciente (HU-25 y HU-26)
+-- Peso y medidas capturados por el paciente (HU-26 y HU-27)
 CREATE TABLE registros_progreso (
   id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   consultorio_id  BIGINT       NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE registros_progreso (
   UNIQUE (paciente_id, fecha)    -- un registro por día; también sirve como índice para las gráficas
 );
 
--- Dispositivos para notificaciones push (HU-27). Pertenecen a la cuenta, no al consultorio.
+-- Dispositivos para notificaciones push (HU-28). Pertenecen a la cuenta, no al consultorio.
 CREATE TABLE dispositivos_push (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   usuario_id       BIGINT       NOT NULL REFERENCES usuarios (id),
@@ -59,7 +59,7 @@ CREATE TABLE notificaciones (
 CREATE INDEX ix_notificaciones_bandeja ON notificaciones (usuario_id, created_at DESC);
 
 -- ---------------------------------------------------------------------
--- Suscripciones (HU-29)
+-- Suscripciones (HU-30)
 -- precio_mensual en suscripciones NO depende de plan_id: es el precio pactado
 -- en ese periodo y se conserva aunque el plan cambie de precio después.
 -- El estado "vigente/vencida" no se guarda: se deriva de las fechas.

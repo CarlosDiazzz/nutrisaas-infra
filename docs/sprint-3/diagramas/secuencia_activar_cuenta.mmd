@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor P as Paciente (Ana)
+    participant M as App móvil (ActivarScreen)
+    participant C as AuthMovilController
+    participant A as ActivacionServiceImpl
+    participant L as LimitadorActivaciones
+    participant I as InvitacionRepository
+    participant U as UsuarioService / CuentaPacienteService
+    participant S as AuthMovilService
+    participant B as PostgreSQL
+    P->>M: Correo, código XXXX-XXXX y contraseña
+    M->>C: POST /api/auth/movil/activar
+    C->>A: activar(solicitud, ip)
+    A->>L: verificarDisponible(ip)
+    L-->>A: 429 si hubo 10 fallos en 15 min
+    A->>I: buscarParaActualizar(hash(código normalizado))
+    I->>B: SELECT … FOR UPDATE
+    A->>A: ¿vigente y con el mismo correo?
+    alt código inválido, vencido, usado o de otro correo
+        A->>L: registrarFallo(ip)
+        A-->>M: 400 «El código no es válido o ya venció.»
+    else válido
+        A->>I: invitacion.aceptar(ahora)
+        A->>U: crear usuario PACIENTE (Argon2id) o restablecer contraseña
+        A->>U: vincular pacientes.usuario_id
+        A->>S: abrirSesion(usuario, paciente)
+        S-->>A: accessToken + refreshToken
+        A-->>M: 200 sesión (misma respuesta que el login móvil)
+        M->>M: token de acceso en memoria, de renovación en SecureStore
+    end

@@ -1,0 +1,103 @@
+classDiagram
+    direction LR
+    class Invitacion {
+        -Long pacienteId
+        -String email
+        -String tokenHash
+        -Instant expiraEn
+        -Instant aceptadaEn
+        -Instant revocadaEn
+        +estaVigente(ahora) boolean
+        +revocar(ahora)
+        +aceptar(ahora)
+    }
+    class CodigoInvitacion {
+        +generar() String
+        +normalizar(codigo) String
+        +hash(codigo) String
+    }
+    class InvitacionService {
+        <<interface>>
+        +obtenerEstado(pacienteId)
+        +invitar(pacienteId, solicitud)
+        +revocar(pacienteId)
+    }
+    class ActivacionService {
+        <<interface>>
+        +activar(solicitud, ip) SesionMovilResponse
+    }
+    class LimitadorActivaciones {
+        +verificarDisponible(ip)
+        +registrarFallo(ip)
+    }
+    class UsuarioService {
+        +crear(email, contrasena, rol)
+    }
+    class CuentaPacienteService {
+        +obtener(consultorioId, pacienteId)
+        +vincular(consultorioId, pacienteId, usuarioId)
+    }
+    class AuthMovilService {
+        +abrirSesion(usuario, paciente)
+    }
+    class Notificacion {
+        -Long usuarioId
+        -TipoNotificacion tipo
+        -String titulo
+        -String mensaje
+        -Long referenciaId
+        -Instant leidaEn
+        +marcarLeida(ahora)
+        +estaLeida() boolean
+    }
+    class DispositivoPush {
+        -Long usuarioId
+        -String expoPushToken
+        -PlataformaPush plataforma
+    }
+    class NotificacionService {
+        <<interface>>
+        +notificar(usuarioId, tipo, titulo, mensaje, referenciaId)
+        +listar(pagina, tamano)
+        +marcarLeida(id)
+        +marcarTodasLeidas()
+        +contarSinLeer(usuarioId)
+    }
+    class NotificacionCreada {
+        <<evento>>
+    }
+    class EnvioPushListener {
+        +alCrearseUnaNotificacion(evento)
+    }
+    class NotificadorPush {
+        <<interface>>
+        +enviar(mensajes) List~ResultadoPush~
+    }
+    class ExpoPushAdaptador
+    class DispositivoService {
+        <<interface>>
+        +registrar(solicitud)
+        +quitarPorToken(token)
+    }
+    class TipoNotificacion {
+        <<enumeration>>
+        CITA
+        PLAN
+        PROGRESO
+    }
+    InvitacionService ..> Invitacion : crea y revoca
+    InvitacionService ..> CodigoInvitacion : genera el código
+    ActivacionService ..> Invitacion : acepta
+    ActivacionService ..> CodigoInvitacion : hash
+    ActivacionService ..> LimitadorActivaciones
+    ActivacionService ..> CuentaPacienteService
+    ActivacionService ..> UsuarioService
+    ActivacionService ..> AuthMovilService
+    NotificacionService ..> Notificacion : guarda
+    Notificacion --> TipoNotificacion
+    NotificacionService ..> NotificacionCreada : publica
+    EnvioPushListener ..> NotificacionCreada : AFTER_COMMIT
+    EnvioPushListener --> NotificadorPush
+    EnvioPushListener --> DispositivoPush : destinos
+    EnvioPushListener --> DispositivoService : quita no registrados
+    NotificadorPush <|.. ExpoPushAdaptador

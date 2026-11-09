@@ -149,6 +149,10 @@ SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, sus
 SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, pagado_el, registrado_por) SELECT 1, id, 299, 'BITCOIN', '2027-02-25', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-01-25'$$, '23514', 'pago con un método inválido');
 SELECT pg_temp.espera_error($$INSERT INTO planes_suscripcion (nombre, precio_mensual, max_nutriologos) VALUES ('Con cero nutriólogos', 100, 0)$$, '23514', 'un plan con cero nutriólogos permitidos');
 
+SELECT pg_temp.espera_error($$INSERT INTO bitacora_accesos (accion, resultado, detalle) VALUES ('ADMIN_SUSPENDER', 'EXITO', repeat('x', 256))$$, '22001', 'un detalle de bitácora de más de 255 caracteres');
+INSERT INTO bitacora_accesos (accion, resultado, detalle) VALUES ('ADMIN_SUSPENDER', 'EXITO', 'Falta de pago');
+\echo 'OK  la bitácora guarda el motivo en su detalle opcional'
+
 \echo '--- Atomicidad (A de ACID) ---'
 -- Si un paso del registro falla, no queda nada a medias
 SAVEPOINT antes_registro;

@@ -191,6 +191,7 @@ Table bitacora_accesos {
   recurso_id bigint
   resultado varchar(10) [not null]
   ip inet
+  detalle varchar(255) [note: 'Descripción corta de la operación de administración; sin datos de pacientes']
   indexes {
     (ocurrido_en, id) [pk]
   }

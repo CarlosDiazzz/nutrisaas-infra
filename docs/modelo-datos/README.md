@@ -4,12 +4,12 @@ Modelo multi-tenant en PostgreSQL, normalizado a 3FN. Léelo en este orden:
 
 1. [`ANALISIS_NORMALIZACION.md`](ANALISIS_NORMALIZACION.md): decisiones, dependencias funcionales, ACID, escalabilidad y guía de mapeo JPA (sección 8). Las preguntas abiertas para el equipo están en la sección 12.
 2. [`modelo.dbml`](modelo.dbml): pégalo en <https://dbdiagram.io> para ver el diagrama.
-3. [`diagramas/`](diagramas): diagramas relacionales por módulo.
-4. [`migraciones/`](migraciones): migraciones Flyway. **V1** (Sprint 1), **V2** (Sprint 2) y **V3** (Sprints 3 y 4). Cada migración se copia a `nutrisaas-backend` en el Sprint que la necesita; esta carpeta es la referencia.
+3. [`diagramas/`](diagramas): diagramas relacionales por módulo. El de V4 (`relacional_v4_operacion_suscripciones`) está hecho con Mermaid porque en la máquina de desarrollo no hay Graphviz; los de V1 a V3 salen de `herramientas/diagramas.py`.
+4. [`migraciones/`](migraciones): migraciones Flyway. **V1** (Sprint 1), **V2** (Sprint 2), **V3** (Sprints 3 y 4) y **V4** (Sprint 4: operación de suscripciones). Cada migración se copia a `nutrisaas-backend` en el Sprint que la necesita; esta carpeta es la referencia.
 
 ## Correr las pruebas
 
-Son 35 pruebas de integridad y una de concurrencia. Cada regla del análisis se intenta violar y debe fallar con el SQLSTATE esperado.
+Son 40 pruebas de integridad y una de concurrencia. Cada regla del análisis se intenta violar y debe fallar con el SQLSTATE esperado.
 
 **Contra el contenedor `db` de Docker** (desde `nutrisaas-infra`, con `.env` configurado):
 
@@ -24,7 +24,7 @@ USAR_DOCKER=1 docs/modelo-datos/pruebas/ejecutar_pruebas.sh
 PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=... docs/modelo-datos/pruebas/ejecutar_pruebas.sh
 ```
 
-El script crea (o recrea) la base `nutrisaas_pruebas`, aplica V1–V3 y ejecuta las pruebas. No toca otras bases. Cambia el nombre con `DB=otra_base`.
+El script crea (o recrea) la base `nutrisaas_pruebas`, aplica V1–V4 y ejecuta las pruebas. No toca otras bases. Cambia el nombre con `DB=otra_base`.
 
 ## Regenerar el DBML y los diagramas
 

@@ -4,7 +4,7 @@
 
 Este documento explica cómo se llegó al modelo de datos de NutriSaaS. Parte de la información tal como la maneja hoy la clínica y la lleva paso a paso hasta la tercera forma normal (3FN). Después describe las decisiones del modelo físico, cómo se garantizan las propiedades ACID y qué hace que el diseño escale.
 
-Todo lo que aquí se afirma está implementado en `migraciones/` y comprobado con `pruebas/`. Son 35 pruebas de integridad y una de concurrencia, ejecutadas sobre PostgreSQL 16.
+Todo lo que aquí se afirma está implementado en `migraciones/` y comprobado con `pruebas/`. Son 40 pruebas de integridad (35 de V1 a V3 y 5 de V4) y una de concurrencia, ejecutadas sobre PostgreSQL 16.
 
 ---
 
@@ -169,8 +169,9 @@ Una relación está en 3FN cuando ningún atributo que no es llave depende de ot
 | registros_progreso | {id}, {paciente_id, fecha} | id → paciente, fecha, peso, cintura, notas | FNBC* |
 | dispositivos_push | {id}, {expo_push_token} | id → usuario, token, plataforma | FNBC |
 | notificaciones | {id} | id → usuario, título, mensaje, lectura | FNBC |
-| planes_suscripcion | {id}, {nombre} | id → nombre, precio vigente, límite de pacientes | FNBC |
+| planes_suscripcion | {id}, {nombre} | id → nombre, precio vigente, límite de pacientes, límite de nutriólogos, activo | FNBC |
 | suscripciones | {id} | id → consultorio, plan, prueba, precio pactado, periodo, cancelación | FNBC |
+| pagos_suscripcion | {id}, {suscripcion_id} | id → consultorio, periodo, monto, método, referencia, fecha de pago, administrador, notas | FNBC |
 | bitacora_accesos | {ocurrido_en, id} | llave → usuario, consultorio, acción, recurso, resultado, IP | FNBC |
 
 \* **Modelo lógico.** En el modelo físico estas tablas agregan `consultorio_id`, que depende de la llave a través del paciente o del plan. Esa es la redundancia controlada que se explica en la siguiente sección.
@@ -234,6 +235,10 @@ El expediente se separa de `pacientes`, aunque la relación sea 1:1, porque cont
 | Una invitación pendiente por paciente | Índice único parcial | 23505 |
 | Un registro de progreso por día | `UNIQUE (paciente_id, fecha)` | 23505 |
 | Suscripciones sin traslape | `EXCLUDE (consultorio_id =, daterange &&) WHERE cancelada_en IS NULL` | 23P01 |
+| Un pago pertenece a un periodo del mismo consultorio | FK compuesta `(consultorio_id, suscripcion_id) → suscripciones(consultorio_id, id)` | 23503 |
+| Un periodo tiene a lo más un pago | `UNIQUE (suscripcion_id)` | 23505 |
+| El pago es de un monto positivo y de un método conocido | `CHECK (monto > 0)`, `CHECK (metodo IN (…))` | 23514 |
+| Un plan permite al menos un nutriólogo (o ilimitado) | `CHECK (max_nutriologos > 0)`; `NULL` = ilimitado | 23514 |
 | No borrar historial clínico | `ON DELETE RESTRICT` (por defecto) | 23503 |
 
 **Mapeo en el backend.** El `GlobalExceptionHandler` traduce estos errores a respuestas HTTP:
@@ -331,6 +336,19 @@ La migración `V2_2__alimentos_importados.sql` convierte `alimentos` en el catá
 - **Unicidad.** `UNIQUE NULLS NOT DISTINCT (consultorio_id, subgrupo_id, nombre)` reemplaza a `UNIQUE (subgrupo_id, nombre)`; con `NULLS NOT DISTINCT` dos alimentos globales con el mismo nombre también chocan. El índice de la fuente es **parcial** (`WHERE fuente_id IS NOT NULL`): los alimentos del SMAE y los propios no tienen `fuente_id` y, sin el filtro, todos los globales colisionarían entre sí.
 - **Aislamiento.** `menu_alimentos.alimento_id` referencia `alimentos(id)` sin consultorio, así que la base por sí sola no impide que un menú use un alimento de otro consultorio. El servicio valida que el alimento sea global o del consultorio del JWT (404 en otro caso).
 
+## 8.2 V4: operación de suscripciones (Sprint 4, HU-29 y HU-30)
+
+La migración `V4__operacion_suscripciones.sql` no cambia lo que V3 dejó (`planes_suscripcion` y `suscripciones`): lo pone en uso y agrega lo que faltaba para operarlo.
+
+- **Por qué `pagos_suscripcion` es una tabla aparte y no columnas de `suscripciones`.** Un periodo puede existir sin pago (la prueba gratuita, o un periodo creado por un cambio de plan) y un pago tiene datos propios que no dependen del periodo: monto cobrado, método, referencia, fecha en que se pagó y quién lo registró. Meterlos en `suscripciones` dejaría columnas nulas en la mitad de las filas y mezclaría dos hechos distintos (el periodo de servicio y el cobro). La relación es de 1 pago a 1 periodo (`UNIQUE (suscripcion_id)`), pero conserva su identidad.
+- **El pago y el periodo son del mismo consultorio por construcción.** `suscripciones` gana `UNIQUE (consultorio_id, id)` como destino de la llave foránea compuesta `(consultorio_id, suscripcion_id)`, la misma técnica de la sección 4: la base impide registrar el pago de un consultorio contra el periodo de otro.
+- **El monto no se deriva del precio del plan.** `pagos_suscripcion.monto` es lo que realmente se cobró (puede llevar un descuento) y `suscripciones.precio_mensual` el precio pactado del periodo; ninguno es `precio × meses` guardado, y ninguno depende de `planes_suscripcion.precio_mensual` del momento.
+- **La situación NO se guarda.** `AL_CORRIENTE`, `PRUEBA`, `PRUEBA_POR_VENCER`, `POR_VENCER`, `VENCIDA` y `SUSPENDIDO` se calculan con las fechas de los periodos, `consultorios.estado` y la fecha de hoy **en la zona horaria del consultorio**. Guardarla repetiría el error que la sección 3.4 evita (un dato derivado que se desfasa cada medianoche) y obligaría a una tarea que lo actualice. Por la misma razón, el código **no usa** `v_suscripcion_vigente`: esa vista usa `current_date` del servidor, no la zona del consultorio; se conserva solo para consultas manuales.
+- **Fechas.** `daterange(fecha_inicio, fecha_fin)` es `[inicio, fin)`: `fecha_fin` es el primer día **sin** servicio, igual que el `EXCLUDE` de V3. La interfaz muestra `fecha_fin − 1 día` con el nombre «vence».
+- **Planes sembrados.** Básico ($299, 30 pacientes, 1 nutriólogo), Profesional ($499, 150, 3) y Clínica ($899, sin límites). `NULL` en un límite significa ilimitado.
+- **Prueba para los consultorios existentes.** Los que no tienen ningún periodo reciben 30 días del plan Profesional. Los consultorios nuevos la reciben del código de registro, en la misma transacción.
+- **Sin tabla de solicitudes de cambio de plan.** El nutriólogo la solicita por correo al administrador y queda en la bitácora; el administrador la aplica desde su panel.
+
 ---
 
 ## 9. Cambios respecto al modelo del Capítulo IV del documento
@@ -364,6 +382,7 @@ Estos cambios se deben reflejar en el diagrama E-R, el diagrama relacional y el 
 | `migraciones/V1__nucleo_consultorio_pacientes_agenda.sql` | Sprint 1: consultorios, cuentas, pacientes, expediente, agenda y bitácora |
 | `migraciones/V2__modulo_nutricional.sql` | Sprint 2: catálogo SMAE, planes y menús |
 | `migraciones/V3__app_paciente_y_suscripciones.sql` | Sprints 3 y 4: invitaciones, progreso, notificaciones y suscripciones |
+| `migraciones/V4__operacion_suscripciones.sql` | Sprint 4: límites de los planes, pagos de suscripción y prueba para los consultorios existentes |
 | `modelo.dbml` | Modelo completo para pegar en dbdiagram.io (generado desde la base migrada) |
 | `diagramas/relacional_v*.png` | Diagramas relacionales por módulo |
 | `pruebas/` | Pruebas de integridad y de concurrencia |
@@ -379,7 +398,7 @@ PGHOST=localhost PGUSER=postgres ./pruebas/ejecutar_pruebas.sh
 El script hace lo siguiente:
 
 1. Crea una base limpia.
-2. Aplica V1, V2 y V3.
+2. Aplica V1 a V4 (con V2_2, V2_3 y V3_1).
 3. Ejecuta las **35 pruebas de integridad**: cada regla de la sección 5 se intenta violar y debe fallar con el SQLSTATE esperado.
 4. Ejecuta la **prueba de concurrencia**: dos transacciones simultáneas intentan citas empalmadas y solo una se confirma.
 

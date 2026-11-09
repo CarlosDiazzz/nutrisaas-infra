@@ -1,0 +1,46 @@
+erDiagram
+    consultorios ||--o{ suscripciones : "tiene periodos"
+    planes_suscripcion ||--o{ suscripciones : "plan del periodo"
+    suscripciones ||--o| pagos_suscripcion : "un periodo, a lo más un pago"
+    consultorios ||--o{ pagos_suscripcion : "mismo consultorio (FK compuesta)"
+    administradores ||--o{ pagos_suscripcion : "registrado_por"
+
+    consultorios {
+        bigint id PK
+        varchar nombre
+        varchar zona_horaria
+        varchar estado "ACTIVO | SUSPENDIDO"
+    }
+    planes_suscripcion {
+        smallint id PK
+        varchar nombre UK
+        numeric precio_mensual
+        integer max_pacientes "NULL = ilimitado"
+        integer max_nutriologos "NULL = ilimitado (V4)"
+        boolean activo
+    }
+    suscripciones {
+        bigint id PK
+        bigint consultorio_id FK
+        smallint plan_id FK
+        boolean es_prueba
+        numeric precio_mensual "precio pactado"
+        date fecha_inicio
+        date fecha_fin "primer dia SIN servicio"
+        timestamptz cancelada_en
+    }
+    pagos_suscripcion {
+        bigint id PK
+        bigint consultorio_id FK
+        bigint suscripcion_id FK,UK "UNIQUE; FK compuesta con consultorio_id"
+        numeric monto "cobrado, mayor que 0"
+        varchar metodo "TRANSFERENCIA | DEPOSITO | EFECTIVO | OTRO"
+        varchar referencia
+        date pagado_el
+        bigint registrado_por FK
+        varchar notas
+    }
+    administradores {
+        bigint usuario_id PK
+        varchar nombre
+    }

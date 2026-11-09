@@ -47,7 +47,7 @@ services:
       # Suscripciones (HU-30): correos de soporte y de pagos, instrucciones de pago, dirección de la web y cron de avisos.
       SOPORTE_CORREO: ${SOPORTE_CORREO:-soporte@nutrisaas.mx}
       PAGOS_CORREO: ${PAGOS_CORREO:-pagos@nutrisaas.mx}
-      PAGOS_INSTRUCCIONES: ${PAGOS_INSTRUCCIONES:-Realiza una transferencia SPEI a la cuenta de NutriSaaS y envía tu comprobante a pagos@nutrisaas.mx indicando el nombre de tu consultorio.}
+      PAGOS_INSTRUCCIONES: ${PAGOS_INSTRUCCIONES:-Transfiere a la cuenta CLABE de NutriSaaS y envía el comprobante a pagos@nutrisaas.mx. El administrador registrará el pago y extenderá tu periodo.}
       WEB_URL: ${WEB_URL:-http://localhost:5173}
       NUTRISAAS_SUSCRIPCION_AVISOS_CRON: ${SUSCRIPCION_AVISOS_CRON:-0 0 * * * *}
     ports:

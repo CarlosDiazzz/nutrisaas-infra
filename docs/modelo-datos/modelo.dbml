@@ -345,7 +345,8 @@ Table planes_suscripcion {
   id smallint [pk, increment]
   nombre varchar(60) [not null, unique]
   precio_mensual numeric(10,2) [not null]
-  max_pacientes integer
+  max_pacientes integer [note: 'NULL = ilimitado']
+  max_nutriologos integer [note: 'NULL = ilimitado']
   activo boolean [not null]
 }
 
@@ -358,6 +359,23 @@ Table suscripciones {
   fecha_inicio date [not null]
   fecha_fin date [not null]
   cancelada_en timestamptz
+  created_at timestamptz [not null]
+
+  indexes {
+    (consultorio_id, id) [unique]
+  }
+}
+
+Table pagos_suscripcion {
+  id bigint [pk, increment]
+  consultorio_id bigint [not null]
+  suscripcion_id bigint [not null, unique]
+  monto numeric(10,2) [not null]
+  metodo varchar(20) [not null, note: 'TRANSFERENCIA, DEPOSITO, EFECTIVO u OTRO']
+  referencia varchar(80)
+  pagado_el date [not null]
+  registrado_por bigint [not null]
+  notas varchar(255)
   created_at timestamptz [not null]
 }
 
@@ -398,3 +416,5 @@ Ref: dispositivos_push.usuario_id > usuarios.id
 Ref: notificaciones.usuario_id > usuarios.id
 Ref: suscripciones.consultorio_id > consultorios.id
 Ref: suscripciones.plan_id > planes_suscripcion.id
+Ref: pagos_suscripcion.(consultorio_id, suscripcion_id) > suscripciones.(consultorio_id, id)
+Ref: pagos_suscripcion.registrado_por > administradores.usuario_id

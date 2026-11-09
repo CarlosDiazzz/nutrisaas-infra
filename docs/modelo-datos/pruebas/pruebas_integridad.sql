@@ -126,11 +126,28 @@ INSERT INTO invitaciones (consultorio_id, paciente_id, email, token_hash, expira
 SELECT pg_temp.espera_error($$INSERT INTO invitaciones (consultorio_id, paciente_id, email, token_hash, expira_en) VALUES (1, 1, 'ana@correo.com', repeat('c', 64), now() + interval '3 days')$$, '23505', 'dos invitaciones pendientes para un paciente');
 INSERT INTO registros_progreso (consultorio_id, paciente_id, fecha, peso_kg) VALUES (1, 1, '2027-02-20', 68.0);
 SELECT pg_temp.espera_error($$INSERT INTO registros_progreso (consultorio_id, paciente_id, fecha, peso_kg) VALUES (1, 1, '2027-02-20', 67.5)$$, '23505', 'dos registros de progreso el mismo día');
-INSERT INTO planes_suscripcion (nombre, precio_mensual, max_pacientes) VALUES ('Básico', 299, 50);
+-- El plan Básico (id 1) lo siembra V4.
 INSERT INTO suscripciones (consultorio_id, plan_id, es_prueba, precio_mensual, fecha_inicio, fecha_fin) VALUES (1, 1, true, 0, '2027-01-25', '2027-02-24');
 SELECT pg_temp.espera_error($$INSERT INTO suscripciones (consultorio_id, plan_id, precio_mensual, fecha_inicio, fecha_fin) VALUES (1, 1, 299, '2027-02-20', '2027-03-20')$$, '23P01', 'periodos de suscripción traslapados');
 INSERT INTO suscripciones (consultorio_id, plan_id, precio_mensual, fecha_inicio, fecha_fin) VALUES (1, 1, 299, '2027-02-24', '2027-03-24');
 \echo 'OK  periodos consecutivos permitidos'
+
+\echo '--- Operación de suscripciones (V4) ---'
+SELECT count(*) = 3 AS tres_planes FROM planes_suscripcion WHERE nombre IN ('Básico', 'Profesional', 'Clínica') AND activo \gset
+\if :tres_planes
+  \echo 'OK  V4 sembró los planes Básico, Profesional y Clínica'
+\else
+  \echo 'FALLÓ: faltan planes sembrados por V4'
+  SELECT 1/0;
+\endif
+INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, referencia, pagado_el, registrado_por)
+  SELECT 1, id, 299, 'TRANSFERENCIA', 'SPEI 8827331', '2027-02-24', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-02-24';
+\echo 'OK  un pago ligado a su periodo'
+SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, pagado_el, registrado_por) SELECT 1, id, 299, 'DEPOSITO', '2027-02-25', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-02-24'$$, '23505', 'dos pagos para el mismo periodo');
+SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, pagado_el, registrado_por) SELECT 2, id, 299, 'DEPOSITO', '2027-02-25', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-01-25'$$, '23503', 'pago con un periodo de otro consultorio');
+SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, pagado_el, registrado_por) SELECT 1, id, 0, 'EFECTIVO', '2027-02-25', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-01-25'$$, '23514', 'pago con monto cero');
+SELECT pg_temp.espera_error($$INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, pagado_el, registrado_por) SELECT 1, id, 299, 'BITCOIN', '2027-02-25', 1 FROM suscripciones WHERE consultorio_id = 1 AND fecha_inicio = '2027-01-25'$$, '23514', 'pago con un método inválido');
+SELECT pg_temp.espera_error($$INSERT INTO planes_suscripcion (nombre, precio_mensual, max_nutriologos) VALUES ('Con cero nutriólogos', 100, 0)$$, '23514', 'un plan con cero nutriólogos permitidos');
 
 \echo '--- Atomicidad (A de ACID) ---'
 -- Si un paso del registro falla, no queda nada a medias

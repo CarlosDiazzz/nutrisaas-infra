@@ -18,3 +18,4 @@ Docker Compose, Nginx, scripts y variables de entorno para desplegar NutriSaaS (
 - Usar `latest` en imágenes
 - Exponer el puerto de Postgres en producción
 - Poner secretos en `docker-compose.yml`
+- Fusionar un PR con el CI en rojo (si falla, se arregla en la misma rama)

@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
 # intermedio de herramientas/catalogo.py
 docs/modelo-datos/tablas.json

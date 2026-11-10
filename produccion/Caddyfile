@@ -1,0 +1,57 @@
+# Caddy: HTTPS automático (Let's Encrypt), la web compilada y el proxy de /api en el MISMO dominio, para que la cookie
+# de renovación siga siendo SameSite=Strict. Con DOMINIO=localhost usa su certificado interno (ensayo local).
+{
+	email {$CORREO_ACME}
+	# Sin telemetría de administración ni exposición de versión.
+	admin off
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Sin 'unsafe-inline' en scripts. React Router crea un <style> vacío y le agrega reglas por CSSOM (permitido): se autoriza solo el hash del elemento vacío. Los atributos style de React se permiten aparte.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# La salud del backend se publica en /api/actuator/health; el resto de Actuator no sale por aquí.
+	handle /api/actuator/health {
+		rewrite * /actuator/health
+		reverse_proxy backend:8080
+	}
+	handle /api/actuator/* {
+		respond "No encontrado" 404
+	}
+
+	# La documentación de la API no se publica en producción (el backend también la tiene desactivada).
+	@documentacion path /swagger-ui* /v3/api-docs* /api/swagger-ui* /api/v3/api-docs*
+	handle @documentacion {
+		respond "No encontrado" 404
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			# Caddy no confía en un X-Forwarded-For que traiga el cliente: lo reemplaza con la IP de la conexión.
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		root * /srv
+		# Las rutas de React (/nutriologo/pacientes…) caen en index.html.
+		try_files {path} /index.html
+		file_server
+		# Los archivos con hash en el nombre no cambian: se pueden guardar un año.
+		@estaticos path /assets/*
+		header @estaticos Cache-Control "public, max-age=31536000, immutable"
+		@documento path /index.html /
+		header @documento Cache-Control "no-cache"
+	}
+}

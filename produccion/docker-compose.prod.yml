@@ -1,0 +1,97 @@
+# Producción: Caddy (HTTPS, web y proxy de /api), backend, PostgreSQL y respaldos, en una sola máquina.
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+# Solo Caddy publica puertos (80 y 443). La base de datos vive en una red interna sin salida a internet.
+name: nutrisaas
+
+services:
+  caddy:
+    # Imagen de la web con Caddy (etapa "produccion" del Dockerfile de nutrisaas-web): trae la web compilada en /srv.
+    image: ghcr.io/carlosdiazzz/nutrisaas-web:${WEB_TAG:?Define WEB_TAG en .env.prod}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PUERTO:-80}:80"
+      - "${HTTPS_PUERTO:-443}:443"
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO en .env.prod}
+      CORREO_ACME: ${CORREO_ACME:?Define CORREO_ACME en .env.prod}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    networks: [publica, aplicacion]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    image: ghcr.io/carlosdiazzz/nutrisaas-backend:${BACKEND_TAG:?Define BACKEND_TAG en .env.prod}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # Sin "ports": solo Caddy llega al backend, por la red "aplicacion".
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:?Define POSTGRES_DB en .env.prod}
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env.prod}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env.prod}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env.prod}
+      # Origen público; solo el ensayo local (puerto distinto del 443) lo cambia.
+      CORS_ORIGINS: ${ORIGEN_PUBLICO:-https://${DOMINIO}}
+      WEB_URL: ${ORIGEN_PUBLICO:-https://${DOMINIO}}
+      SMTP_HOST: ${SMTP_HOST:?Define SMTP_HOST en .env.prod}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?Define SMTP_USER en .env.prod}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Define SMTP_PASSWORD en .env.prod}
+      MAIL_REMITENTE: ${MAIL_REMITENTE:?Define MAIL_REMITENTE en .env.prod}
+      SOPORTE_CORREO: ${SOPORTE_CORREO:?Define SOPORTE_CORREO en .env.prod}
+      PAGOS_CORREO: ${PAGOS_CORREO:?Define PAGOS_CORREO en .env.prod}
+      PAGOS_INSTRUCCIONES: ${PAGOS_INSTRUCCIONES:?Define PAGOS_INSTRUCCIONES en .env.prod}
+      FDC_API_KEY: ${FDC_API_KEY:-}
+      OFF_CONTACTO: ${OFF_CONTACTO:-}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      NUTRISAAS_ADMIN_EMAIL: ${NUTRISAAS_ADMIN_EMAIL:-}
+      NUTRISAAS_ADMIN_PASSWORD: ${NUTRISAAS_ADMIN_PASSWORD:-}
+      NUTRISAAS_ADMIN_NOMBRE: ${NUTRISAAS_ADMIN_NOMBRE:-}
+      TZ: America/Mexico_City
+    networks: [aplicacion, datos]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${BACKEND_MEMORIA:-768m}
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env.prod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env.prod}
+      TZ: America/Mexico_City
+    volumes:
+      - nutrisaas_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Sin "ports" y en una red interna: la base de datos no se publica ni tiene salida a internet.
+    networks: [datos]
+
+networks:
+  # Lo único expuesto a internet: Caddy.
+  publica: {}
+  # Caddy ↔ backend. El backend necesita salida a internet (correo y búsquedas de alimentos).
+  aplicacion: {}
+  # Backend ↔ base de datos (y respaldos). "internal" impide cualquier conexión hacia o desde afuera.
+  datos:
+    internal: true
+
+volumes:
+  nutrisaas_db_data:
+  caddy_datos:
+  caddy_config:

@@ -1,0 +1,3 @@
+# Valores reales del servidor y del ensayo: nunca se versionan.
+.env.prod
+.env.ensayo

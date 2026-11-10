@@ -1,0 +1,14 @@
+# Ensayo LOCAL de producción: construye las imágenes desde los repos hermanos y usa el dominio "localhost" (Caddy emite
+# su certificado interno). Nunca se usa en el servidor.
+#   docker compose --env-file .env.ensayo -f docker-compose.prod.yml -f docker-compose.ensayo.yml up -d --build
+# Define HTTP_PUERTO / HTTPS_PUERTO en .env.ensayo si el 80 o el 443 de tu máquina están ocupados.
+services:
+  caddy:
+    build:
+      context: ../../nutrisaas-web
+      target: produccion
+    image: nutrisaas-web-produccion:ensayo
+  backend:
+    build:
+      context: ../../nutrisaas-backend
+    image: nutrisaas-backend:ensayo

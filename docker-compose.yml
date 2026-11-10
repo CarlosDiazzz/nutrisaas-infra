@@ -44,6 +44,10 @@ services:
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
       # Cron (con segundos) del recordatorio semanal de peso; la tarea decide por consultorio si es lunes a las 9:00.
       NUTRISAAS_PROGRESO_SEMANAL_CRON: ${PROGRESO_SEMANAL_CRON:-0 0 * * * *}
+      # Primer administrador (HU-29): se crea al arrancar si no hay ninguno. Vacías, no se crea nada.
+      NUTRISAAS_ADMIN_EMAIL: ${NUTRISAAS_ADMIN_EMAIL:-}
+      NUTRISAAS_ADMIN_PASSWORD: ${NUTRISAAS_ADMIN_PASSWORD:-}
+      NUTRISAAS_ADMIN_NOMBRE: ${NUTRISAAS_ADMIN_NOMBRE:-}
       # Suscripciones (HU-30): correos de soporte y de pagos, instrucciones de pago, dirección de la web y cron de avisos.
       SOPORTE_CORREO: ${SOPORTE_CORREO:-soporte@nutrisaas.mx}
       PAGOS_CORREO: ${PAGOS_CORREO:-pagos@nutrisaas.mx}

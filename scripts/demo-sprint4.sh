@@ -10,7 +10,8 @@
 #   Bienestar Etla               Básico       suspendido             12
 #
 # Los consultorios nuevos se registran por la API y se ajustan por SQL; los pacientes de relleno solo cuentan para
-# los límites del plan. Todas las cuentas usan la misma contraseña de demostración.
+# los límites del plan. Todas las cuentas usan la misma contraseña de demostración. Si ya existe un administrador
+# (HU-29), también registra los pagos del historial de cada consultorio.
 #
 # NUNCA lo ejecutes contra producción: crea cuentas con una contraseña conocida y fecha los periodos en 2026.
 #
@@ -66,6 +67,29 @@ rellenar() {
   fi
 }
 
+# nutriologos ID_CONSULTORIO TOTAL → deja TOTAL nutriólogos agregando colegas sin acceso (solo cuentan en el panel)
+nutriologos() {
+  local id="$1" total="$2" actuales
+  actuales="$(sql -c "SELECT count(*) FROM nutriologos WHERE consultorio_id = $id")"
+  while [ "$actuales" -lt "$total" ]; do
+    actuales=$((actuales + 1))
+    sql -c "WITH u AS (
+              INSERT INTO usuarios (email, password_hash, rol)
+              VALUES ('colega$actuales-c$id@demo.nutrisaas.mx', '{noop}sin-acceso', 'NUTRIOLOGO') RETURNING id)
+            INSERT INTO nutriologos (usuario_id, consultorio_id, nombre, primer_apellido)
+            SELECT id, $id, 'Colega $actuales', 'Demo' FROM u" >/dev/null
+  done
+}
+
+# pago ID_CONSULTORIO INICIO MONTO REFERENCIA → liga un pago al periodo pagado que empieza en INICIO (2026-MM-DD)
+pago() {
+  [ -n "$ADMIN" ] || return 0
+  sql -c "INSERT INTO pagos_suscripcion (consultorio_id, suscripcion_id, monto, metodo, referencia, pagado_el, registrado_por)
+          SELECT $1, id, $3, 'TRANSFERENCIA', '$4', fecha_inicio - 3, $ADMIN
+          FROM suscripciones WHERE consultorio_id = $1 AND fecha_inicio = '2026-$2' AND NOT es_prueba AND cancelada_en IS NULL
+          ON CONFLICT DO NOTHING"
+}
+
 # paciente_real ID_CONSULTORIO NOMBRE APELLIDO1 APELLIDO2 NACIMIENTO → por SQL, para que existan aunque el consultorio esté vencido
 paciente_real() {
   sql -c "INSERT INTO pacientes (consultorio_id, nombre, primer_apellido, segundo_apellido, fecha_nacimiento, sexo, telefono)
@@ -73,11 +97,17 @@ paciente_real() {
           WHERE NOT EXISTS (SELECT 1 FROM pacientes WHERE consultorio_id = $1 AND nombre = '$2' AND primer_apellido = '$3')"
 }
 
+ADMIN="$(sql -c "SELECT usuario_id FROM administradores ORDER BY usuario_id LIMIT 1")"
+[ -n "$ADMIN" ] || echo "(Aún no hay administrador: se omiten los pagos del historial. Mira docs/administrador.md.)"
+
 echo "NutriSalud…"
 NUTRISALUD="$(sql -c "SELECT n.consultorio_id FROM nutriologos n JOIN usuarios u ON u.id = n.usuario_id WHERE u.email = 'demo@nutrisalud.mx'")"
 [ -n "$NUTRISALUD" ] || { echo "No encontré la cuenta demo@nutrisalud.mx" >&2; exit 1; }
 periodos "$NUTRISALUD" "Profesional|09-01|10-01|true" "Profesional|10-01|11-01|false" "Profesional|11-01|12-01|false"
 rellenar "$NUTRISALUD" 142
+nutriologos "$NUTRISALUD" 3
+pago "$NUTRISALUD" 10-01 499 "SPEI 8826001"
+pago "$NUTRISALUD" 11-01 499 "SPEI 8827331"
 
 echo "Nutrición Integral Mitla…"
 MITLA="$(registrar 'Nutrición Integral Mitla' mitla@demo.nutrisaas.mx Rosa Cruz)"
@@ -88,11 +118,14 @@ echo "Consultorio Vida Sana…"
 VIDA_SANA="$(registrar 'Consultorio Vida Sana' vidasana@demo.nutrisaas.mx Elena Vásquez)"
 periodos "$VIDA_SANA" "Básico|10-15|11-15|false"
 rellenar "$VIDA_SANA" 30
+pago "$VIDA_SANA" 10-15 299 "SPEI 8824410"
 
 echo "Clínica Alimenta…"
 ALIMENTA="$(registrar 'Clínica Alimenta' alimenta@demo.nutrisaas.mx Marta Santos)"
 periodos "$ALIMENTA" "Clínica|11-06|12-06|false"
 rellenar "$ALIMENTA" 388
+nutriologos "$ALIMENTA" 5
+pago "$ALIMENTA" 11-06 899 "SPEI 8829902"
 
 echo "NutriFit Huatulco…"
 NUTRIFIT="$(registrar 'NutriFit Huatulco' nutrifit@demo.nutrisaas.mx Paula Ramos)"
@@ -101,11 +134,14 @@ paciente_real "$NUTRIFIT" Jorge Santiago Cruz 1986-02-14
 paciente_real "$NUTRIFIT" 'María Fernanda' Vásquez Díaz 1992-08-21
 periodos "$NUTRIFIT" "Profesional|10-01|11-01|false"
 rellenar "$NUTRIFIT" 96
+nutriologos "$NUTRIFIT" 2
+pago "$NUTRIFIT" 10-01 499 "SPEI 8825570"
 
 echo "Bienestar Etla…"
 ETLA="$(registrar 'Bienestar Etla' etla@demo.nutrisaas.mx Lucía Mendoza)"
 periodos "$ETLA" "Básico|11-01|12-01|false"
 rellenar "$ETLA" 12
+pago "$ETLA" 11-01 299 "SPEI 8826123"
 sql -c "UPDATE consultorios SET estado = 'SUSPENDIDO' WHERE id = $ETLA"
 
 echo

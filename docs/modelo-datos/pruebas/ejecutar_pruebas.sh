@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crea una base limpia, aplica V1–V4 y ejecuta las pruebas de integridad y concurrencia.
+# Crea una base limpia, aplica V1–V4_1 y ejecuta las pruebas de integridad y concurrencia.
 #
 # Uso:
 #   Modo local (psql instalado):
@@ -26,7 +26,7 @@ fi
 psql_db() { $PSQL_BASE "$@"; }
 
 psql_db -q -d postgres -c "DROP DATABASE IF EXISTS $DB;" -c "CREATE DATABASE $DB;"
-for f in migraciones/V1__*.sql migraciones/V2__*.sql migraciones/V2_[0-9]*__*.sql migraciones/V3__*.sql migraciones/V3_[0-9]*__*.sql migraciones/V4__*.sql; do
+for f in migraciones/V1__*.sql migraciones/V2__*.sql migraciones/V2_[0-9]*__*.sql migraciones/V3__*.sql migraciones/V3_[0-9]*__*.sql migraciones/V4__*.sql migraciones/V4_[0-9]*__*.sql; do
   # "-f -" lee de stdin: funciona igual en local y dentro del contenedor.
   psql_db -q -v ON_ERROR_STOP=1 -d "$DB" -f - < "$f"
   echo "Migración aplicada: $f"

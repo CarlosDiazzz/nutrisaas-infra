@@ -4,7 +4,7 @@
 
 Este documento explica cómo se llegó al modelo de datos de NutriSaaS. Parte de la información tal como la maneja hoy la clínica y la lleva paso a paso hasta la tercera forma normal (3FN). Después describe las decisiones del modelo físico, cómo se garantizan las propiedades ACID y qué hace que el diseño escale.
 
-Todo lo que aquí se afirma está implementado en `migraciones/` y comprobado con `pruebas/`. Son 40 pruebas de integridad (35 de V1 a V3 y 5 de V4) y una de concurrencia, ejecutadas sobre PostgreSQL 16.
+Todo lo que aquí se afirma está implementado en `migraciones/` y comprobado con `pruebas/`. Son 41 pruebas de integridad (35 de V1 a V3, 5 de V4 y 1 de V4_1) y una de concurrencia, ejecutadas sobre PostgreSQL 16.
 
 ---
 
@@ -349,6 +349,15 @@ La migración `V4__operacion_suscripciones.sql` no cambia lo que V3 dejó (`plan
 - **Prueba para los consultorios existentes.** Los que no tienen ningún periodo reciben 30 días del plan Profesional. Los consultorios nuevos la reciben del código de registro, en la misma transacción.
 - **Sin tabla de solicitudes de cambio de plan.** El nutriólogo la solicita por correo al administrador y queda en la bitácora; el administrador la aplica desde su panel.
 
+## 8.3 V4_1: detalle de la bitácora de administración (Sprint 4, HU-29)
+
+La bitácora de administración debe decir **qué** se hizo: el motivo de una suspensión («Falta de pago»), el plan de un cambio («Profesional → Clínica») o el cobro registrado. `bitacora_accesos` solo tenía `recurso` (40 caracteres) y `recurso_id`, que alcanzan para decir *sobre qué* pero no *qué*. `V4_1__bitacora_detalle.sql` agrega una columna opcional:
+
+- **`detalle VARCHAR(255)`**, nula por defecto: las acciones que no la necesitan (un inicio de sesión, una consulta) no la llenan y las filas anteriores no cambian. Es la única migración del Sprint 4 después de V4.
+- **Por qué una columna y no una tabla aparte.** El detalle depende solo de la fila de la bitácora (una descripción por evento): no hay una dependencia nueva que normalizar. Una tabla de detalles agregaría una unión sin ganar nada.
+- **Sin datos personales.** Las reglas de la sección 1.5 de `CONVENCIONES.md` siguen vigentes: el detalle describe operaciones de la plataforma (planes, montos, motivos), nunca nombres, correos ni datos clínicos de pacientes. Una prueba serializa todas las respuestas de `/api/admin/**` y comprueba que no aparecen.
+- La tabla está particionada por `ocurrido_en`; agregar una columna nula es una operación de metadatos y se propaga a las particiones.
+
 ---
 
 ## 9. Cambios respecto al modelo del Capítulo IV del documento
@@ -383,6 +392,7 @@ Estos cambios se deben reflejar en el diagrama E-R, el diagrama relacional y el 
 | `migraciones/V2__modulo_nutricional.sql` | Sprint 2: catálogo SMAE, planes y menús |
 | `migraciones/V3__app_paciente_y_suscripciones.sql` | Sprints 3 y 4: invitaciones, progreso, notificaciones y suscripciones |
 | `migraciones/V4__operacion_suscripciones.sql` | Sprint 4: límites de los planes, pagos de suscripción y prueba para los consultorios existentes |
+| `migraciones/V4_1__bitacora_detalle.sql` | Sprint 4: detalle opcional de la bitácora de administración |
 | `modelo.dbml` | Modelo completo para pegar en dbdiagram.io (generado desde la base migrada) |
 | `diagramas/relacional_v*.png` | Diagramas relacionales por módulo |
 | `pruebas/` | Pruebas de integridad y de concurrencia |
@@ -398,7 +408,7 @@ PGHOST=localhost PGUSER=postgres ./pruebas/ejecutar_pruebas.sh
 El script hace lo siguiente:
 
 1. Crea una base limpia.
-2. Aplica V1 a V4 (con V2_2, V2_3 y V3_1).
+2. Aplica V1 a V4_1 (con V2_2, V2_3 y V3_1).
 3. Ejecuta las **35 pruebas de integridad**: cada regla de la sección 5 se intenta violar y debe fallar con el SQLSTATE esperado.
 4. Ejecuta la **prueba de concurrencia**: dos transacciones simultáneas intentan citas empalmadas y solo una se confirma.
 

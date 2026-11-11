@@ -1,7 +1,7 @@
 # Producción (HU-33 y sección 4C)
 
 Una máquina Linux con Docker Compose: **Caddy** (HTTPS automático, la web compilada y el proxy de `/api` en el mismo
-dominio), el **backend**, **PostgreSQL 18** y, en la Fase 2, el contenedor de **respaldos**.
+dominio), el **backend**, **PostgreSQL 18** y el contenedor de **respaldos** (ver [`docs/operacion/respaldos.md`](../docs/operacion/respaldos.md)).
 
 | Archivo | Para qué |
 |---|---|

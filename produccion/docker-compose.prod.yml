@@ -82,6 +82,39 @@ services:
     # Sin "ports" y en una red interna: la base de datos no se publica ni tiene salida a internet.
     networks: [datos]
 
+  respaldo:
+    # Respaldo diario (03:00, hora de México) de la base: pg_dump -> cifrado con age (solo llave PÚBLICA) -> copia
+    # local y externa (rclone) -> rotación 7/4/6. Ver docs/operacion/respaldos.md
+    image: ghcr.io/carlosdiazzz/nutrisaas-respaldo:${RESPALDO_TAG:?Define RESPALDO_TAG en .env.prod}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:?Define POSTGRES_USER en .env.prod}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env.prod}
+      PGDATABASE: ${POSTGRES_DB:?Define POSTGRES_DB en .env.prod}
+      AGE_LLAVE_PUBLICA: ${AGE_LLAVE_PUBLICA:?Define AGE_LLAVE_PUBLICA en .env.prod}
+      RESPALDO_DESTINO: ${RESPALDO_DESTINO:?Define RESPALDO_DESTINO en .env.prod}
+      PING_URL: ${RESPALDO_PING_URL:-}
+      HORA_RESPALDO: ${HORA_RESPALDO:-03:00}
+      HOME: /tmp
+      # Credenciales de rclone para el destino (Backblaze B2: remoto llamado "b2").
+      RCLONE_CONFIG_B2_TYPE: b2
+      RCLONE_CONFIG_B2_ACCOUNT: ${B2_KEY_ID:-}
+      RCLONE_CONFIG_B2_KEY: ${B2_APPLICATION_KEY:-}
+      RCLONE_CONFIG_B2_HARD_DELETE: "true"
+    volumes:
+      - respaldos:/respaldos
+    # Necesita llegar a la base (red "datos") y salir a internet para subir la copia (red "aplicacion").
+    networks: [datos, aplicacion]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+
 networks:
   # Lo único expuesto a internet: Caddy.
   publica: {}
@@ -93,5 +126,6 @@ networks:
 
 volumes:
   nutrisaas_db_data:
+  respaldos:
   caddy_datos:
   caddy_config:

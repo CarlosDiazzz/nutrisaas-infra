@@ -50,3 +50,8 @@ docker compose down -v     # BORRA el volumen de la base de datos
 
 `main` (producción) · `develop` (integración) · `feature/HU-xx-descripcion-corta` · `fix/HU-xx-descripcion`.
 Todo cambio de infraestructura requiere la revisión del Scrum Master (CODEOWNERS).
+
+## Producción
+
+La configuración de producción (Caddy con HTTPS, backend, base de datos en red interna y respaldos) vive en
+[`produccion/`](produccion/README.md).

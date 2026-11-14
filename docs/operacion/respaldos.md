@@ -94,6 +94,7 @@ Hecho en el ensayo local de producción (`produccion/docker-compose.prod.yml` + 
 
 Otras pruebas hechas:
 
+- **Backblaze B2 real (2026-11-14)**: con un bucket privado y una clave limitada a ese bucket, `respaldar.sh` cifró con la llave pública definitiva y subió los 3 archivos (138 KB, 6 s); `rclone check` coincidió y la limpieza dejó el bucket vacío. La restauración desde B2 con la llave privada real queda como primer ejercicio mensual (sección 4.1).
 - **Rotación** con fechas simuladas (`docker run --rm --entrypoint probar-rotacion.sh nutrisaas-respaldo:local`): 400 días de respaldos diarios se reducen a 14 archivos; los 7 más recientes siempre están; ≥ 6 meses distintos; dos respaldos el mismo día conservan el más reciente; nunca propone borrar archivos ajenos.
 - **Monitoreo**: éxito → `/start` y `/`; fallo → `/start` y `/fail`, con código de salida 1.
 - **Planificador**: programado un minuto adelante, ejecutó a las 12:49:00 en punto.

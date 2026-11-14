@@ -12,3 +12,13 @@ services:
     build:
       context: ../../nutrisaas-backend
     image: nutrisaas-backend:ensayo
+  respaldo:
+    build:
+      context: ../respaldo
+    image: nutrisaas-respaldo:ensayo
+    # El ensayo usa un directorio local como "destino externo" (rclone tipo local) en vez de Backblaze B2.
+    volumes:
+      - respaldo_externo:/externo
+
+volumes:
+  respaldo_externo:

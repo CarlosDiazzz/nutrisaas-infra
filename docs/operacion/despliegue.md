@@ -104,16 +104,49 @@ curl -s https://app.tudominio.mx/api/actuator/health      # {"status":"UP"}
 
 Después de crearse el primer administrador, **borra `NUTRISAAS_ADMIN_PASSWORD` de `.env.prod`**.
 
-## 8. Entrega continua (secrets y workflows)
+## 8. Entrega continua
 
-Se completa en la Fase 2 de 4D. Los *secrets* se definen en GitHub (**Settings → Environments → produccion**) y **nunca** en el repositorio; aquí solo van sus nombres:
+**Publicar una versión.** Con cada etiqueta `v*` (por ejemplo `git tag v1.0.0 && git push origin v1.0.0`) los workflows construyen la imagen, la escanean con Trivy (fallan solo con vulnerabilidades altas o críticas **con arreglo**) y la publican, solo con la etiqueta de versión (nunca `latest`):
+
+| Repositorio | Imagen publicada |
+|---|---|
+| nutrisaas-backend | `ghcr.io/carlosdiazzz/nutrisaas-backend:v1.0.0` |
+| nutrisaas-web | `ghcr.io/carlosdiazzz/nutrisaas-web:v1.0.0` (etapa `produccion`: Caddy con la web compilada) |
+| nutrisaas-infra | `ghcr.io/carlosdiazzz/nutrisaas-respaldo:v1.0.0` |
+
+**Desplegar.** GitHub → **Actions → Desplegar → Run workflow** con la versión. El *environment* `produccion` debe tener **revisores requeridos** (Settings → Environments → produccion), para que nadie despliegue sin aprobación. El workflow copia `docker-compose.prod.yml`, `Caddyfile` y `desplegar.sh` al servidor y ejecuta `desplegar.sh <versión>`, que:
+
+1. hace un **respaldo previo** (`respaldar.sh`); si falla, **no despliega**: Flyway aplica migraciones al arrancar el backend y no se deshacen;
+2. fija las etiquetas de las tres imágenes en `.env.prod`, hace `pull` y `up -d`;
+3. espera a `/api/actuator/health` = UP;
+4. hace una **prueba de humo**: login de un usuario de humo (sin datos clínicos);
+5. si algo falla, **vuelve a la versión anterior** y el job termina en rojo.
+
+> Si la versión nueva ya aplicó migraciones y hubo que revertir, volver a la imagen anterior no deshace el esquema: restaura el respaldo previo (`respaldos.md`, sección 4.2).
+
+**Secrets** (GitHub → Settings → Environments → produccion → Environment secrets; solo sus nombres, nunca valores en el repositorio):
 
 | Secret | Contenido |
 |---|---|
 | `SSH_HOST` | IP o dominio de la VM |
 | `SSH_USUARIO` | `despliegue` |
 | `SSH_LLAVE_DESPLIEGUE` | Llave **privada** de despliegue (sección 4) |
-| `SSH_HOST_CLAVE` | Huella de la VM (salida de `ssh-keyscan -t ed25519 <IP>`) para no confiar a ciegas |
+| `SSH_HOST_CLAVE` | Huella de la VM: salida de `ssh-keyscan -t ed25519 <IP>` (para no confiar a ciegas en el servidor) |
+| `SMOKE_USUARIO` / `SMOKE_CLAVE` | Cuenta de humo del consultorio de demostración, con datos ficticios |
+
+### 8.1 Despliegue local mientras no hay servidor
+
+Mientras no exista la VM, "producción" se ensaya en tu computadora con el mismo `docker-compose.prod.yml` (Caddy con certificado interno en `https://localhost:8443`). Las pruebas de `desplegar.sh` se hicieron así (2026-11-14), con imágenes locales etiquetadas como las de ghcr y `OMITIR_PULL=1`:
+
+| Caso | Resultado |
+|---|---|
+| Versión buena | Respaldo previo, `up -d`, salud UP, login de humo 200. |
+| Versión rota (el backend no responde) | Detectada; **se vuelve a la anterior**, sana; código de salida 1. |
+| Imagen buena pero la prueba de humo falla (login 401) | Detectada; **se vuelve a la anterior**; código de salida 1. |
+| Versión mal escrita (`latest`) | Rechazada con código 2, sin tocar nada. |
+| Respaldo previo fallido | No se despliega (verificado). |
+
+El workflow `desplegar` en sí (SSH, secrets y aprobación) **no se ha ejecutado**: requiere el servidor.
 
 ## 9. Costo mensual estimado
 

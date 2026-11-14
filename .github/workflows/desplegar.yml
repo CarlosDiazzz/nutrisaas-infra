@@ -1,0 +1,58 @@
+name: Desplegar
+
+# Manual: Actions → Desplegar → Run workflow, con la versión (por ejemplo v1.0.0). El environment "produccion" debe
+# tener revisores requeridos: nadie despliega sin una aprobación. Las imágenes de esa versión ya deben estar publicadas
+# (las etiquetas v* de backend, web e infra). Si algo falla, desplegar.sh vuelve a la versión anterior y este job falla.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a desplegar (vX.Y.Z o vX.Y.Z-rc.N)'
+        required: true
+        type: string
+
+concurrency:
+  group: desplegar-produccion
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    environment: produccion
+    permissions:
+      contents: read
+    steps:
+      - name: Validar la versión
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "Versión inválida: $VERSION"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Preparar SSH (llave solo de despliegue, huella del servidor fija)
+        env:
+          LLAVE: ${{ secrets.SSH_LLAVE_DESPLIEGUE }}
+          HUELLA: ${{ secrets.SSH_HOST_CLAVE }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$HUELLA" > ~/.ssh/known_hosts
+      - name: Copiar compose, Caddyfile y desplegar.sh al servidor
+        env:
+          DESTINO: ${{ secrets.SSH_USUARIO }}@${{ secrets.SSH_HOST }}
+        run: |
+          scp -i ~/.ssh/despliegue -o IdentitiesOnly=yes produccion/docker-compose.prod.yml produccion/Caddyfile produccion/desplegar.sh "$DESTINO:/opt/nutrisaas/"
+      - name: Desplegar (respaldo previo, pull, up, salud, prueba de humo y reversión si falla)
+        env:
+          DESTINO: ${{ secrets.SSH_USUARIO }}@${{ secrets.SSH_HOST }}
+          VERSION: ${{ inputs.version }}
+          SMOKE_USUARIO: ${{ secrets.SMOKE_USUARIO }}
+          SMOKE_CLAVE: ${{ secrets.SMOKE_CLAVE }}
+        run: |
+          # Las credenciales de humo viajan por la entrada estándar: no quedan en la lista de procesos del servidor.
+          {
+            printf 'export SMOKE_USUARIO=%q SMOKE_CLAVE=%q\n' "$SMOKE_USUARIO" "$SMOKE_CLAVE"
+            printf 'cd /opt/nutrisaas && chmod +x desplegar.sh && ./desplegar.sh %q\n' "$VERSION"
+          } | ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes "$DESTINO" 'bash -s'
+      - name: Limpiar la llave
+        if: always()
+        run: rm -f ~/.ssh/despliegue

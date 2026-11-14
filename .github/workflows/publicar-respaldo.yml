@@ -1,0 +1,55 @@
+name: Publicar imagen de respaldos
+
+# En pull requests que tocan respaldo/: solo construye, prueba la rotación y escanea.
+# Con cada etiqueta v*: además publica ghcr.io/carlosdiazzz/nutrisaas-respaldo:<versión>.
+on:
+  pull_request:
+    paths: ['respaldo/**', '.github/workflows/publicar-respaldo.yml']
+  push:
+    tags: ['v*']
+
+jobs:
+  construir-y-escanear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Construir la imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: respaldo
+          load: true
+          tags: nutrisaas-respaldo:revision
+      - name: Probar la rotación 7/4/6 con fechas simuladas
+        run: docker run --rm --entrypoint probar-rotacion.sh nutrisaas-respaldo:revision
+      # Falla solo con vulnerabilidades ALTAS o CRÍTICAS que ya tienen arreglo disponible.
+      - name: Trivy sobre la imagen
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache aquasec/trivy:0.58.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 nutrisaas-respaldo:revision
+
+  publicar-imagen:
+    needs: construir-y-escanear
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/carlosdiazzz/nutrisaas-respaldo
+          tags: |
+            type=ref,event=tag
+      - uses: docker/build-push-action@v6
+        with:
+          context: respaldo
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

@@ -81,7 +81,7 @@ CONF
 fi
 
 paso "4/6 Actualizaciones automáticas de seguridad"
-apt-get install -y -qq unattended-upgrades >/dev/null
+apt-get install -y -qq unattended-upgrades curl jq >/dev/null
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'CONF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";

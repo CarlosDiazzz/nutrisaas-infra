@@ -1,0 +1,4 @@
+node_modules/
+informe/
+test-results/
+.env.e2e

@@ -1,0 +1,18 @@
+# Stack de PRUEBAS E2E: el de producción (docker-compose.prod.yml) + el ensayo (construye las imágenes desde los
+# repos hermanos) + Mailpit para leer los correos y una tarea de recordatorios que corre cada 5 segundos.
+# Nunca se usa en el servidor. Ver e2e/levantar.sh
+services:
+  backend:
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      # Cron con segundos: avisa de las citas de las próximas 24 h cada 5 s (en producción: cada hora).
+      NUTRISAAS_RECORDATORIOS_CRON: "*/5 * * * * *"
+  mailpit:
+    image: axllent/mailpit:v1.21
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:${MAILPIT_PUERTO:-8026}:8025"
+    networks: [aplicacion]

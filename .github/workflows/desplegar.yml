@@ -36,11 +36,11 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$LLAVE" > ~/.ssh/despliegue && chmod 600 ~/.ssh/despliegue
           printf '%s\n' "$HUELLA" > ~/.ssh/known_hosts
-      - name: Copiar compose, Caddyfile y desplegar.sh al servidor
+      - name: Copiar compose, Caddyfile y los scripts al servidor
         env:
           DESTINO: ${{ secrets.SSH_USUARIO }}@${{ secrets.SSH_HOST }}
         run: |
-          scp -i ~/.ssh/despliegue -o IdentitiesOnly=yes produccion/docker-compose.prod.yml produccion/Caddyfile produccion/desplegar.sh "$DESTINO:/opt/nutrisaas/"
+          scp -i ~/.ssh/despliegue -o IdentitiesOnly=yes produccion/docker-compose.prod.yml produccion/Caddyfile produccion/desplegar.sh produccion/prueba-de-humo.sh "$DESTINO:/opt/nutrisaas/"
       - name: Desplegar (respaldo previo, pull, up, salud, prueba de humo y reversión si falla)
         env:
           DESTINO: ${{ secrets.SSH_USUARIO }}@${{ secrets.SSH_HOST }}
@@ -51,7 +51,7 @@ jobs:
           # Las credenciales de humo viajan por la entrada estándar: no quedan en la lista de procesos del servidor.
           {
             printf 'export SMOKE_USUARIO=%q SMOKE_CLAVE=%q\n' "$SMOKE_USUARIO" "$SMOKE_CLAVE"
-            printf 'cd /opt/nutrisaas && chmod +x desplegar.sh && ./desplegar.sh %q\n' "$VERSION"
+            printf 'cd /opt/nutrisaas && chmod +x desplegar.sh prueba-de-humo.sh && ./desplegar.sh %q\n' "$VERSION"
           } | ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes "$DESTINO" 'bash -s'
       - name: Limpiar la llave
         if: always()

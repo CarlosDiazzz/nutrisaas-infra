@@ -77,7 +77,7 @@ Si funciona, ya puedes cerrar la sesión de `azureuser`. Si no, no cierres esa s
 1. En Resend, **Domains → Add Domain** con tu dominio (o un subdominio, por ejemplo `correo.tudominio.mx`).
 2. Resend muestra registros **DNS** (SPF `TXT`, DKIM `CNAME`/`TXT`, a veces MX para rebotes): créalos en tu registrador y pulsa **Verify**. Sin dominio propio no hay SPF ni DKIM, y el correo cae en spam.
 3. **API Keys → Create API Key** con permiso de envío. Guárdala en Bitwarden.
-4. En `.env.prod`: `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USER=resend`, `SMTP_PASSWORD=<la API key>`, `MAIL_REMITENTE=NutriSaaS <no-responder@tudominio.mx>`. *(Confirma estos valores en la documentación de SMTP de Resend al configurarlo.)*
+4. En `.env.prod`: `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USER=resend`, `SMTP_PASSWORD=<la API key>`, `MAIL_REMITENTE=no-responder@tudominio.mx` (solo la dirección, sin nombre: el backend antepone el nombre del consultorio). *(Confirma estos valores en la documentación de SMTP de Resend al configurarlo.)*
 5. Límite: 100 correos al día. Alcanza para la demostración; se registra como límite conocido.
 
 ## 7. Completar y arrancar

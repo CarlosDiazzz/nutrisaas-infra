@@ -1,0 +1,14 @@
+{
+  "name": "nutrisaas-e2e",
+  "private": true,
+  "description": "Regresi\u00f3n de extremo a extremo de NutriSaaS (HU-31) contra el stack de producci\u00f3n levantado en local",
+  "scripts": {
+    "stack:subir": "./levantar.sh",
+    "stack:bajar": "./bajar.sh",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0"
+  },
+  "type": "module"
+}

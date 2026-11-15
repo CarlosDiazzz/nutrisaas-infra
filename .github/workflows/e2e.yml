@@ -1,0 +1,79 @@
+name: E2E
+
+# Regresión de extremo a extremo (HU-31): levanta el stack de producción en el runner (Caddy + backend + PostgreSQL +
+# respaldo + Mailpit), construyendo las imágenes desde los repos hermanos, y corre la suite de Playwright de e2e/.
+#
+# Los repos del backend y de la web son PRIVADOS: para clonarlos hace falta el secret REPOS_TOKEN (un token de acceso
+# personal de grano fino con permiso de solo lectura de "Contents" sobre nutrisaas-backend y nutrisaas-web). Sin él, el
+# job termina en verde pero con un AVISO visible y SIN correr la suite: nunca bloquea un PR por falta de configuración.
+on:
+  pull_request:
+    paths: ['e2e/**', 'produccion/**', '.github/workflows/e2e.yml']
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      REPOS_TOKEN: ${{ secrets.REPOS_TOKEN }}
+    steps:
+      - id: token
+        run: |
+          if [ -n "$REPOS_TOKEN" ]; then echo "disponible=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning title=E2E no ejecutado::Falta el secret REPOS_TOKEN (lectura de nutrisaas-backend y nutrisaas-web). La suite NO corrió."; fi
+      # Los tres repos quedan hermanos: produccion/docker-compose.ensayo.yml construye desde ../../nutrisaas-*.
+      - if: steps.token.outputs.disponible == 'true'
+        uses: actions/checkout@v4
+        with:
+          path: nutrisaas-infra
+      - if: steps.token.outputs.disponible == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: CarlosDiazzz/nutrisaas-backend
+          ref: develop
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: nutrisaas-backend
+      - if: steps.token.outputs.disponible == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: CarlosDiazzz/nutrisaas-web
+          ref: develop
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: nutrisaas-web
+      - if: steps.token.outputs.disponible == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: nutrisaas-infra/e2e/package-lock.json
+      - if: steps.token.outputs.disponible == 'true'
+        working-directory: nutrisaas-infra/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - if: steps.token.outputs.disponible == 'true'
+        name: Levantar el stack de producción
+        working-directory: nutrisaas-infra/e2e
+        run: ./levantar.sh
+      - if: steps.token.outputs.disponible == 'true'
+        name: Suite E2E
+        working-directory: nutrisaas-infra/e2e
+        run: npx playwright test
+      - if: always() && steps.token.outputs.disponible == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-e2e
+          path: |
+            nutrisaas-infra/e2e/informe
+            nutrisaas-infra/e2e/test-results
+          retention-days: 7
+      - if: always() && steps.token.outputs.disponible == 'true'
+        name: Registros del backend si algo falló
+        working-directory: nutrisaas-infra/e2e
+        run: docker compose -p nutrisaas-e2e --env-file .env.e2e -f ../produccion/docker-compose.prod.yml -f ../produccion/docker-compose.ensayo.yml -f docker-compose.e2e.yml logs --tail 200 backend
+      - if: always() && steps.token.outputs.disponible == 'true'
+        working-directory: nutrisaas-infra/e2e
+        run: ./bajar.sh

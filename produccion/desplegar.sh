@@ -4,7 +4,8 @@
 #   ./desplegar.sh v1.0.0            (desde /opt/nutrisaas, como el usuario "despliegue")
 #
 # Pasos: 1) respaldo previo (por si la versión trae migraciones de Flyway)  2) fija las etiquetas de las imágenes
-# en .env.prod  3) pull + up -d  4) espera a /api/actuator/health = UP  5) prueba de humo (login de un usuario de humo)
+# en .env.prod  3) pull + up -d  4) espera a /api/actuator/health = UP  5) prueba de humo (prueba-de-humo.sh: solo lectura
+# y el login de un usuario de humo)
 # Si 3, 4 o 5 fallan: restaura las etiquetas anteriores, levanta esa versión y termina con código 1.
 #
 # Variables opcionales:
@@ -49,17 +50,8 @@ esperar_salud() {
 }
 
 prueba_de_humo() {
-  if [[ -z "${SMOKE_USUARIO:-}" || -z "${SMOKE_CLAVE:-}" ]]; then
-    echo "AVISO: sin SMOKE_USUARIO/SMOKE_CLAVE; se omite la prueba de humo." >&2; return 0
-  fi
-  local cuerpo codigo
-  cuerpo="$(jq -cn --arg e "$SMOKE_USUARIO" --arg p "$SMOKE_CLAVE" '{email:$e,password:$p}' 2>/dev/null \
-    || printf '{"email":"%s","password":"%s"}' "$SMOKE_USUARIO" "$SMOKE_CLAVE")"
-  # shellcheck disable=SC2086
-  codigo="$(curl -sS $CURL_OPC -o /dev/null -w '%{http_code}' --max-time 15 -X POST "$ORIGEN/api/auth/login" \
-    -H 'Content-Type: application/json' -d "$cuerpo")" || codigo=000
-  [[ "$codigo" == 200 ]] && { echo "Prueba de humo: login correcto (200)"; return 0; }
-  echo "Prueba de humo FALLÓ: el login respondió $codigo" >&2; return 1
+  # Solo lectura + login del usuario de humo: ver prueba-de-humo.sh (vive junto a este script).
+  ORIGEN="$ORIGEN" CURL_OPCIONES="$CURL_OPC" ./prueba-de-humo.sh
 }
 
 revertir() {

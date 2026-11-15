@@ -9,7 +9,9 @@ ENV="$AQUI/.env.e2e"
 if [[ ! -f "$ENV" ]]; then
   aleatorio() { openssl rand -base64 "${1:-24}" | tr -d '/+=\n'; }
   cat > "$ENV" <<VARS
-DOMINIO=localhost
+# Caddy sirve los dos nombres: «localhost» (navegador) y un nombre con punto para ZAP, porque Java no envía SNI para
+# nombres sin punto y Caddy, sin SNI, no sabe qué certificado usar (fatal alert: internal_error).
+DOMINIO=localhost, nutrisaas.localhost
 CORREO_ACME=e2e@nutrisaas.test
 HTTP_PUERTO=8090
 HTTPS_PUERTO=8553

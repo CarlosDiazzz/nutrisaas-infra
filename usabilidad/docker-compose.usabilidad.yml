@@ -1,0 +1,19 @@
+# Stack de USABILIDAD (HU-31): perfil de desarrollo con los alimentos de ejemplo, en puertos propios para no chocar con el
+# stack local de desarrollo. Se usa junto a docker-compose.yml y docker-compose.local.yml (ver usabilidad/levantar.sh).
+# Datos ficticios únicamente; nunca con datos reales de pacientes.
+services:
+  db:
+    ports: !override []
+  mailpit:
+    ports: !override
+      - "127.0.0.1:${MAILPIT_PUERTO:-8026}:8025"
+  backend:
+    ports: !override
+      # En todas las interfaces: el teléfono de quien prueba la app (Expo Go) llega con la IP de esta computadora.
+      - "0.0.0.0:${BACKEND_PORT:-8083}:8080"
+  web:
+    build:
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8083}
+    ports: !override
+      - "0.0.0.0:${WEB_PUERTO:-5174}:80"

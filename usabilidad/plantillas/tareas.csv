@@ -1,0 +1,3 @@
+participante,rol,tarea,resultado,tiempo_s,errores,notas
+# Una fila por participante y tarea. resultado = exito | ayuda | fracaso. tarea = N1…N6 (nutrióloga) o P1…P5 (paciente).
+# P1,nutriologa,N1,exito,95,0,

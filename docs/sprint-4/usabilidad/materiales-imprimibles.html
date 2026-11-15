@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>NutriSaaS · Materiales de usabilidad</title>
+<style>
+  @page { size: Letter; margin: 18mm 16mm; }
+  body { font: 13pt/1.45 "Helvetica Neue", Arial, sans-serif; color: #111; }
+  h1 { font-size: 20pt; margin: 0 0 8pt; } h2 { font-size: 16pt; margin: 16pt 0 6pt; } h3 { font-size: 15pt; margin: 14pt 0 6pt; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0; }
+  th, td { border: 1px solid #555; padding: 5pt 7pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  blockquote { margin: 8pt 0; padding: 4pt 10pt; border-left: 3px solid #888; color: #333; }
+  .pieza { page-break-before: always; }
+  .pieza:first-child { page-break-before: auto; }
+  .tarjetas-de-tarea h3 { page-break-before: always; font-size: 20pt; }
+  .tarjetas-de-tarea h2 { page-break-before: always; font-size: 22pt; }
+  .tarjetas-de-tarea h2:first-of-type { page-break-before: auto; }
+  .tarjetas-de-tarea p, .tarjetas-de-tarea td { font-size: 17pt; }
+  .sus td { height: 26pt; }
+  thead:has(th:empty) { display: none; }
+  code { font-family: monospace; font-size: 11pt; }
+  /* El apartado «cómo se calcula» es del moderador: no se imprime en la hoja del participante. */
+  .sus h2:last-of-type, .sus h2:last-of-type ~ * { display: none; }
+</style></head><body><section class="pieza consentimiento"><h1>Consentimiento para participar en una prueba de usabilidad</h1>
+<p><strong>Proyecto:</strong> NutriSaaS (proyecto escolar de ITO) · <strong>Prueba:</strong> usabilidad de la web de la nutrióloga y de la app del paciente</p>
+<p>Te invitamos a probar un sistema para que veamos <strong>si el sistema es fácil de usar</strong>. <strong>No te evaluamos a ti</strong>: si algo te
+cuesta trabajo, es una falla del sistema y justo lo que queremos descubrir.</p>
+<p><strong>Qué haremos (≈ 40 minutos):</strong> harás unas tareas con el sistema mientras dices en voz alta lo que piensas, responderás un
+cuestionario de 10 preguntas y contestarás tres preguntas al final.</p>
+<p><strong>Datos y privacidad</strong></p>
+<ul>
+<li>Usarás <strong>datos inventados</strong>. No captures datos personales reales (tuyos ni de otras personas).</li>
+<li>Solo anotamos tus respuestas y observaciones con un código (P1, P2…). <strong>No guardamos tu nombre</strong> en los resultados.</li>
+<li>No grabamos audio ni video, salvo que lo autorices aquí: ☐ Sí, autorizo grabar audio · ☐ No (se borra al terminar el análisis).</li>
+<li>Los resultados se publican en conjunto y sin nombres.</li>
+</ul>
+<p><strong>Tus derechos:</strong> tu participación es voluntaria; puedes saltarte cualquier tarea o pregunta y <strong>detenerte cuando quieras</strong>,
+sin consecuencia alguna.</p>
+<p>Entendí lo anterior y acepto participar.</p>
+<p>Código asignado: <strong>P___</strong>  ·  Rol que representaré: ☐ Nutrióloga  ☐ Paciente  ·  Fecha: ____ / ____ / ________</p>
+<p>Firma (o iniciales): ______________________________</p>
+<p>Moderador/a: ______________________________</p>
+</section>
+<section class="pieza tarjetas-de-tarea"><h2>Rol: nutrióloga · Web</h2>
+<p><strong>Escenario.</strong> Eres <strong>Laura Méndez</strong>, nutrióloga de la clínica <strong>NutriSalud</strong>. Hoy empiezas a atender a una paciente nueva.
+Entras al sistema con la cuenta que te dio la persona que modera. Todo lo que verás son datos inventados.</p>
+<h3>N1 · Registrar a la paciente</h3>
+<p>Registra a la paciente nueva en el sistema con estos datos:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nombre</td>
+<td><strong>Mariana Torres Gil</strong></td>
+</tr>
+<tr>
+<td>Fecha de nacimiento</td>
+<td>12 de abril de 1992</td>
+</tr>
+<tr>
+<td>Sexo</td>
+<td>Femenino</td>
+</tr>
+<tr>
+<td>Teléfono</td>
+<td>9511234567</td>
+</tr>
+<tr>
+<td>Correo</td>
+<td><a href="mailto:mariana.torres@correo.test">mariana.torres@correo.test</a></td>
+</tr>
+</tbody></table>
+<p>La paciente ya leyó el aviso de privacidad y está de acuerdo.</p>
+<h3>N2 · Agendar su primera cita</h3>
+<p>Mariana quiere venir <strong>el jueves a las 10:00</strong>. Agenda la cita para ella.</p>
+<h3>N3 · Registrar la consulta</h3>
+<p>Mariana llega a su consulta. La mides y la pesas:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Peso</td>
+<td><strong>71.4 kg</strong></td>
+</tr>
+<tr>
+<td>Talla</td>
+<td>163 cm</td>
+</tr>
+<tr>
+<td>Cintura</td>
+<td><strong>84 cm</strong></td>
+</tr>
+</tbody></table>
+<p>Registra esta consulta en su expediente.</p>
+<h3>N4 · Crear su plan</h3>
+<p>Quieres darle un plan de <strong>1,600 kcal</strong>. En tu consultorio ya tienes una plantilla preparada. Crea el plan de Mariana a
+partir de esa plantilla y déjalo <strong>activo</strong> para que ella lo siga.</p>
+<h3>N5 · Invitarla a la app</h3>
+<p>Mariana quiere llevar su plan en el teléfono. Invítala a usar la aplicación móvil.</p>
+<h3>N6 · Tu suscripción</h3>
+<p>Quieres saber <strong>cuándo vence la suscripción de tu consultorio</strong> y <strong>cómo se paga</strong>. Averígualo y dime lo que encuentres.</p>
+<h2>Rol: paciente · App móvil</h2>
+<p><strong>Escenario.</strong> Eres <strong>Carolina Vega</strong>, paciente de la nutrióloga Laura Méndez (clínica <strong>NutriSalud</strong>). Ella te inscribió
+en su aplicación y te llegó un correo con un código. Usas la aplicación en tu teléfono; todos los datos son inventados.</p>
+<h3>P1 · Entrar por primera vez</h3>
+<p>Te llegó un correo de invitación (la persona que modera te lo muestra en pantalla). Activa tu cuenta con el código que trae y
+elige una contraseña.</p>
+<h3>P2 · Tu desayuno</h3>
+<p>Quieres saber <strong>qué te toca desayunar hoy</strong>. Averígualo y dímelo.</p>
+<h3>P3 · Tu peso de hoy</h3>
+<p>Esta mañana te pesaste: <strong>70.8 kg</strong>. Regístralo en la aplicación.</p>
+<h3>P4 · Tu avance</h3>
+<p>Quieres saber <strong>cuánto has bajado en el último mes</strong>. Averígualo y dímelo.</p>
+<h3>P5 · Tus avisos</h3>
+<p>Alguien te avisó algo hace poco. Revisa <strong>el aviso más reciente</strong> y dime qué dice.</p>
+</section>
+<section class="pieza sus"><h1>Cuestionario SUS (System Usability Scale)</h1>
+<p><strong>Código del participante:</strong> P____  ·  <strong>Rol:</strong> ☐ Nutrióloga ☐ Paciente  ·  <strong>Fecha:</strong> ____ / ____ / ________</p>
+<p>Marca <strong>una</strong> casilla por frase: <strong>1</strong> = totalmente en desacuerdo … <strong>5</strong> = totalmente de acuerdo. Responde lo primero que sientas.
+(En la versión para pacientes, «el sistema» es «la aplicación».)</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Frase</th>
+<th align="center">1</th>
+<th align="center">2</th>
+<th align="center">3</th>
+<th align="center">4</th>
+<th align="center">5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Creo que me gustaría usar este sistema con frecuencia.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Encontré el sistema innecesariamente complejo.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Pensé que el sistema era fácil de usar.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Creo que necesitaría el apoyo de una persona con conocimientos técnicos para poder usar este sistema.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Encontré que las diversas funciones de este sistema estaban bien integradas.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pensé que había demasiada inconsistencia en este sistema.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Imagino que la mayoría de las personas aprenderían a usar este sistema muy rápidamente.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Encontré el sistema muy incómodo de usar.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Me sentí muy seguro/a usando el sistema.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Necesité aprender muchas cosas antes de poder empezar a usar este sistema.</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+<td align="center">☐</td>
+</tr>
+</tbody></table>
+<h2>Cómo se calcula (para quien captura los resultados)</h2>
+<ul>
+<li>Ítems <strong>impares</strong> (1, 3, 5, 7, 9): contribución = respuesta − 1.</li>
+<li>Ítems <strong>pares</strong> (2, 4, 6, 8, 10): contribución = 5 − respuesta.</li>
+<li><strong>SUS = suma de las 10 contribuciones × 2.5</strong> (de 0 a 100).</li>
+</ul>
+<p><code>node usabilidad/sus.mjs usabilidad/resultados/sus.csv</code> lo calcula por participante y el promedio por rol, y lo interpreta con
+la escala adjetival de Bangor (peor imaginable, pésimo, malo, aceptable, bueno, excelente, mejor imaginable) y los rangos de
+aceptabilidad (&lt; 50 no aceptable, 50–70 marginal, ≥ 70 aceptable). Un SUS promedio de ≈ 68 se considera el promedio de la
+industria.</p>
+<p><em>Traducción al español basada en la versión usada en la literatura hispanohablante del SUS (Brooke, 1996); la frase 4 usa
+«persona con conocimientos técnicos» en lugar de «técnico».</em></p>
+</section>
+<section class="pieza hoja-de-registro"><h1>Hoja de registro de la sesión</h1>
+<p><strong>Participante:</strong> P____ · <strong>Rol:</strong> ☐ Nutrióloga ☐ Paciente · <strong>Fecha:</strong> ____ / ____ / ________ · <strong>Moderador/a:</strong> __________
+<strong>Observador/a:</strong> __________ · <strong>Dispositivo / navegador:</strong> __________________ · <strong>Grabación autorizada:</strong> ☐ Sí ☐ No</p>
+<h2>Preguntas previas</h2>
+<ul>
+<li>Relación con la nutrición: _____________________________________________</li>
+<li>Experiencia con apps similares: ☐ Ninguna ☐ Poca ☐ Mucha → ____________________________</li>
+</ul>
+<h2>Tareas</h2>
+<p><em>Resultado:</em> <strong>E</strong> = éxito sin ayuda · <strong>A</strong> = con ayuda (pista) · <strong>F</strong> = fracaso (no terminó o pasó 5 min).
+<em>Errores:</em> acciones equivocadas (clic en lugar equivocado, dato mal capturado, volver atrás por no encontrar algo).</p>
+<table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th align="center">Resultado (E/A/F)</th>
+<th align="center">Tiempo (min:s)</th>
+<th align="center">Errores</th>
+<th>Frases textuales y observaciones (qué buscó, qué esperaba, dónde se detuvo)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>N1 / P1</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+<tr>
+<td>N2 / P2</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+<tr>
+<td>N3 / P3</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+<tr>
+<td>N4 / P4</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+<tr>
+<td>N5 / P5</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+<tr>
+<td>N6</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td></td>
+</tr>
+</tbody></table>
+<p><em>(La nutrióloga hace N1–N6; la paciente, P1–P5. Tache lo que no aplique.)</em></p>
+<h2>SUS (copiar del cuestionario; 1–5)</h2>
+<table>
+<thead>
+<tr>
+<th align="center">P1</th>
+<th align="center">P2</th>
+<th align="center">P3</th>
+<th align="center">P4</th>
+<th align="center">P5</th>
+<th align="center">P6</th>
+<th align="center">P7</th>
+<th align="center">P8</th>
+<th align="center">P9</th>
+<th align="center">P10</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+</tbody></table>
+<h2>Cierre (palabras exactas)</h2>
+<ul>
+<li>Lo mejor: _____________________________________________________________</li>
+<li>Lo más difícil o confuso: ______________________________________________</li>
+<li>¿Lo usaría? ¿Qué cambiaría primero?: ____________________________________</li>
+</ul>
+<h2>Problemas observados (para la lista con severidad)</h2>
+<table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Qué pasó</th>
+<th align="center">Severidad (0–4)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td></td>
+<td></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td align="center"></td>
+</tr>
+</tbody></table>
+<p><em>Líneas de CSV para capturar (<code>usabilidad/plantillas/tareas.csv</code> y <code>sus.csv</code>):</em> <code>P1,nutriologa,N1,exito,95,0,</code></p>
+</section></body></html>

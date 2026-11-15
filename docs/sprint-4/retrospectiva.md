@@ -109,6 +109,8 @@ El Sprint 4 quedó por debajo de los anteriores en puntos completos no por falta
 
 ## 9. Propuestas para después de este Sprint
 
+Lo que quedó a cargo de otras personas (sesiones de usabilidad, capturas del iPhone, despliegue, APK, push, firmas y decisiones) está en una sola tabla, con lo que cada punto necesita, en la sección «Pendiente a cargo del equipo» del [`README.md`](README.md).
+
 | Acuerdo | Responsable | Fecha |
 |---|---|---|
 | Conducir las sesiones de usabilidad (≥ 3 nutriólogas y ≥ 3 pacientes) y pasar las hojas | `[COMPLETAR]` | `[COMPLETAR]` |

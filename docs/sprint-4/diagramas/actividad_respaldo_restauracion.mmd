@@ -1,0 +1,39 @@
+%%{init: {"flowchart": {"useMaxWidth": false}, "class": {"useMaxWidth": false}}}%%
+flowchart TD
+    subgraph R["respaldar.sh: todos los dias 03:00 (hora de Mexico)"]
+        direction TB
+        I([Inicio]) --> V{"Llave publica age1...<br/>valida?"}
+        V -- no --> F1["fallar: ping /fail, salida 1"]
+        V -- si --> P0["ping /start"]
+        P0 --> M["Manifiesto: version de Flyway<br/>y conteo por tabla (sin datos de pacientes)"]
+        M --> MQ{"Base responde y<br/>hay migraciones?"}
+        MQ -- no --> F1
+        MQ -- si --> D["pg_dump -Fc | age -r llave-publica<br/>(el texto plano nunca toca el disco)"]
+        D --> DQ{"pipefail OK y<br/>archivo mayor a 2 KB?"}
+        DQ -- no --> F1
+        DQ -- si --> H["sha256 del archivo cifrado"]
+        H --> L["Copia local: volumen respaldos"]
+        L --> X["rclone copy al bucket B2"]
+        X --> XQ{"rclone check coincide?"}
+        XQ -- no --> F1
+        XQ -- si --> ROT["Rotacion 7 diarios / 4 semanales / 6 mensuales<br/>(local y externa)"]
+        ROT --> OK["ping de exito"] --> FIN([Fin])
+    end
+
+    subgraph T["restaurar.sh archivo.dump.age --llave K"]
+        direction TB
+        S0([Inicio]) --> S1["La llave privada llega solo ahora<br/>(del gestor de contrasenas)"]
+        S1 --> S2{"sha256 coincide?"}
+        S2 -- no --> E3["Salir 3: archivo danado"]
+        S2 -- si --> S3{"Destino"}
+        S3 -- "verificar" --> S4["PostgreSQL TEMPORAL<br/>sin puertos ni internet"]
+        S3 -- "sobre produccion" --> S5["Confirmacion escrita RESTAURAR<br/>(backend detenido)"]
+        S4 --> S6["age -d | pg_restore"]
+        S5 --> S6
+        S6 --> S7{"Descifra y restaura?"}
+        S7 -- no --> E4["Salir 4"]
+        S7 -- si --> S8["Verifica: Flyway sin fallidas,<br/>llaves foraneas validas,<br/>conteos = manifiesto"]
+        S8 --> S9{"Coincide?"}
+        S9 -- no --> E5["Salir 5 o 6"]
+        S9 -- si --> S10["Verificacion correcta<br/>borra el contenedor temporal"] --> S11([Fin])
+    end

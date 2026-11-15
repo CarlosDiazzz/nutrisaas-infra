@@ -1,0 +1,32 @@
+%%{init: {"flowchart": {"useMaxWidth": false}, "class": {"useMaxWidth": false}}}%%
+flowchart TB
+    DEV["Equipo y Claude Code"] -->|"PR hacia develop"| GH["GitHub: 4 repositorios"]
+    GH -->|"push de develop y PR"| CI["GitHub Actions: CI<br/>pruebas, lint, Trivy, npm audit"]
+    GH -->|"etiqueta v*"| PUB["Actions: publicar-imagen<br/>construye, escanea y sube"]
+    PUB -->|"nutrisaas-backend:v1.0.0<br/>nutrisaas-web:v1.0.0<br/>nutrisaas-respaldo:v1.0.0"| GHCR[("GHCR<br/>ghcr.io/carlosdiazzz")]
+    GH -->|"workflow_dispatch + aprobacion<br/>del environment produccion"| DESP["Actions: desplegar"]
+    DESP -->|"SSH con llave solo de despliegue<br/>scp + desplegar.sh"| VM
+
+    subgraph VM["Maquina virtual Ubuntu (Azure for Students): DISENADA, AUN NO DESPLEGADA"]
+        direction TB
+        UFW["ufw: solo 22, 80 y 443<br/>fail2ban"]
+        subgraph DOCKER["Docker Compose: docker-compose.prod.yml"]
+            CADDY["Caddy<br/>HTTPS Let's Encrypt, CSP, HSTS<br/>sirve la web y proxy de /api"]
+            BACK["backend (Spring Boot, perfil prod)<br/>usuario sin privilegios, solo lectura"]
+            DB[("PostgreSQL 18<br/>red interna, sin puertos")]
+            RESP["respaldo: pg_dump, age, rclone<br/>03:00 hora de Mexico"]
+        end
+        UFW --> CADDY
+        CADDY -->|"red aplicacion"| BACK
+        BACK -->|"red datos"| DB
+        RESP -->|"red datos"| DB
+    end
+
+    GHCR -->|"docker compose pull"| DOCKER
+    USER["Navegador del nutriologo<br/>y del administrador"] -->|"HTTPS 443"| CADDY
+    APP["App movil (Expo Go o APK)"] -->|"HTTPS /api"| CADDY
+    BACK -->|"SMTP 587"| SMTP["Resend (correo)"]
+    RESP -->|"archivo cifrado con age"| B2[("Backblaze B2<br/>bucket privado")]
+    RESP -.->|"ping de monitoreo"| MON["healthchecks (opcional)"]
+    GH -->|"eas build --profile production"| EAS["EAS Build (Expo)"]
+    EAS -->|"APK"| APP

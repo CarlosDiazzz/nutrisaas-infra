@@ -17,6 +17,10 @@
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		X-Frame-Options "DENY"
+		# Aislamiento de origen (ZAP 90004): la app no abre ventanas ni se incrusta en otros orígenes. COEP se deja fuera a propósito:
+		# exigirlo puede romper la vista previa del PDF (blob:) y la app no usa SharedArrayBuffer.
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
 		-Server
 	}
 

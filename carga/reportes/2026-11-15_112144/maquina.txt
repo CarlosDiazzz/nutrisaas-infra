@@ -1,0 +1,18 @@
+Fecha: 2026-11-15T11:21:44-06:00
+CPU:  · 8 hilos
+Memoria: 30Gi totales, 20Gi disponibles al empezar
+Sistema: Linux 7.0.0-43-generic · Ubuntu 26.04.1 LTS
+Docker: Docker version 29.1.3, build 29.1.3-0ubuntu4.1
+k6: grafana/k6:2.4.0 · escenario: 30 nutriólogos + 20 pacientes = 50 VU, 20s
+Nota: k6, el stack (Caddy, backend, PostgreSQL) y el navegador comparten ESTA máquina; en un servidor real el generador de carga iría aparte.
+Contenedor nutrisaas-e2e-caddy-1: CPU 0.00%, memoria 18.51MiB / 30.39GiB
+Contenedor nutrisaas-e2e-respaldo-1: CPU 0.00%, memoria 556KiB / 256MiB
+Contenedor nutrisaas-e2e-backend-1: CPU 0.12%, memoria 421.5MiB / 768MiB
+Contenedor nutrisaas-e2e-db-1: CPU 4.63%, memoria 57.4MiB / 30.39GiB
+Contenedor nutrisaas-e2e-mailpit-1: CPU 0.00%, memoria 35.62MiB / 30.39GiB
+--- Uso de recursos al terminar ---
+Contenedor nutrisaas-e2e-caddy-1: CPU 0.00%, memoria 25.76MiB / 30.39GiB
+Contenedor nutrisaas-e2e-respaldo-1: CPU 0.00%, memoria 556KiB / 256MiB
+Contenedor nutrisaas-e2e-backend-1: CPU 0.41%, memoria 685.1MiB / 768MiB
+Contenedor nutrisaas-e2e-db-1: CPU 0.03%, memoria 73.34MiB / 30.39GiB
+Contenedor nutrisaas-e2e-mailpit-1: CPU 0.00%, memoria 35.63MiB / 30.39GiB

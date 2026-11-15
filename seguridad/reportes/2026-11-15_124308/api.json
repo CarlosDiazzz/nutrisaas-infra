@@ -1,0 +1,1181 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.0",
+	"@generated": "Sun, 15 Nov 2026 18:46:05",
+	"created": "2026-11-15T18:46:05.553199106Z",
+	"insights":[
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "3"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.ctype.application/problem+json",
+			"description": "Percentage of endpoints with content type application/problem+json",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "45"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.method.PATCH",
+			"description": "Percentage of endpoints with method PATCH",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "31"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.method.PUT",
+			"description": "Percentage of endpoints with method PUT",
+			"statistic": "13"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://nutrisaas.localhost:8553",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "92"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "https://nutrisaas.localhost:8553",
+			"@host": "nutrisaas.localhost",
+			"@port": "8553",
+			"@ssl": "true",
+			"alerts": [ 
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-1",
+					"alert": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Resource-Policy header is an opt-in header designed to counter side-channels attacks like Spectre. Resource should be specifically set as shareable amongst different origins.</p>",
+					"instances":[ 
+						{
+							"id": "108",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/logout",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/logout",
+							"method": "POST",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Resource-Policy header appropriately, and that it sets the Cross-Origin-Resource-Policy header to 'same-origin' for all web pages.</p><p>'same-site' is considered as less secured and should be avoided.</p><p>If resources must be shared, set the header to 'cross-origin'.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Resource-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-resource-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "77"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 401 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "23",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/alimentos/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/alimentos\/10",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "90",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/dispositivos/token",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/dispositivos\/token",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/registros/fecha",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/registros\/fecha",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "89",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/alergias/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/alergias\/10",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "36",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/invitacion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/invitacion",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "88",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/bitacora?page=0&size=20",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/bitacora (page,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "85",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios?q=q&situacion=SUSPENDIDO&planId=10&atencion=false&page=0&size=10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios (atencion,page,planId,q,situacion,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10/periodos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10\/periodos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "56",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/planes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/planes",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/resumen",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/resumen",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "84",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/resumen/consultorios-por-mes?meses=6",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/resumen\/consultorios-por-mes (meses)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "82",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/yo",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/yo",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "46",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/alimentos?q=tortila&grupoId=10&subgrupoId=10&fuente=SMAE&page=0&size=20",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/alimentos (fuente,grupoId,page,q,size,subgrupoId)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/alimentos/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/alimentos\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "81",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/externo/buscar?fuente=SMAE&q=apple%20raw&page=0",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/externo\/buscar (fuente,page,q)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "80",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/externo/producto?codigo=3017620422003",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/externo\/producto (codigo)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/grupos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/grupos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "78",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/tiempos-comida",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/tiempos-comida",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "77",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/unidades",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/unidades",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "43",
+							"uri": "https://nutrisaas.localhost:8553/api/citas?desde=2027-02-15T06:00:00Z&hasta=2027-02-20T06:00:00Z&nutriologoId=10&pacienteId=10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/citas (desde,hasta,nutriologoId,pacienteId)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "https://nutrisaas.localhost:8553/api/consultorio",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/consultorio",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "https://nutrisaas.localhost:8553/api/consultorio/horarios",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/consultorio\/horarios",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "76",
+							"uri": "https://nutrisaas.localhost:8553/api/inicio/resumen",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/inicio\/resumen",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "https://nutrisaas.localhost:8553/api/niveles-actividad",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/niveles-actividad",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "74",
+							"uri": "https://nutrisaas.localhost:8553/api/nutriologos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/nutriologos",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "https://nutrisaas.localhost:8553/api/nutriologos/yo",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/nutriologos\/yo",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/inicio",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/inicio",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "72",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/notificaciones?page=0&size=20",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/notificaciones (page,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "71",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/plan",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/plan",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "70",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/progreso?rango=TODO",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/progreso (rango)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "69",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/yo",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/yo",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "30",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes?q=lopez&estado=ACTIVOS&page=0&size=10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes (estado,page,q,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "39",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/alergias",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/alergias",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "37",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/consultas?page=0&size=10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/consultas (page,size)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/expediente",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/expediente",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "34",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/invitacion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/invitacion",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "32",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/planes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/planes",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "68",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/progreso?rango=TODO",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/progreso (rango)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "66",
+							"uri": "https://nutrisaas.localhost:8553/api/planes?tipo=PLANTILLA&q=q&page=0&size=20",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes (page,q,size,tipo)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/distribucion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/distribucion",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/menu",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/menu",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "67",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/pdf",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/pdf",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "64",
+							"uri": "https://nutrisaas.localhost:8553/api/suscripcion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/suscripcion",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "https://nutrisaas.localhost:8553/api/suscripcion/planes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/suscripcion\/planes",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "https://nutrisaas.localhost:8553/api/citas/10/estado",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/citas\/10\/estado ()({estado})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "62",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/notificaciones/10/leida",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/notificaciones\/10\/leida",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "61",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10/cambio-plan",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10\/cambio-plan ()({planId})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "60",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10/pagos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10\/pagos ()({planId,meses,monto,metodo,referencia,pagadoEl,notas})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "59",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10/reactivar",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10\/reactivar",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "58",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/consultorios/10/suspender",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/consultorios\/10\/suspender ()({motivo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/planes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/planes ()({nombre,precioMensual,maxPacientes,maxNutriologos,activo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/login",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "54",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/activar",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/activar ()({email,codigo,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "53",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/login",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "52",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/logout",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/logout ()({refreshToken})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "51",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/refresh",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/refresh ()({refreshToken})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "50",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/refresh",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/refresh",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "49",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/registro",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/registro ()({pesoKg,cinturaCm,notas})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "48",
+							"uri": "https://nutrisaas.localhost:8553/api/calculos/requerimiento",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/calculos\/requerimiento ()({pacienteId,consultaId,formulaGeb,factorActividad,kcalObjetivo,proteinaPct,lipidosPct})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "47",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/alimentos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/alimentos ()({fuente,fuenteId,nombre,subgrupoId,gramosEquivalente,medidaCantidad,medidaUnidadId,energiaKcal100g,proteinaG100g,lipidosG100g,hidratosG100g})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "45",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/externo/sugerir-porcion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/externo\/sugerir-porcion ()({subgrupoId,energiaKcal100g,proteinaG100g,lipidosG100g,hidratosG100g,gramos})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "44",
+							"uri": "https://nutrisaas.localhost:8553/api/citas",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/citas ()({pacienteId,nutriologoId,inicio,fin,motivo})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "42",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/dispositivos",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/dispositivos ()({expoPushToken,plataforma})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "41",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/notificaciones/leer-todas",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/notificaciones\/leer-todas",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "31",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes ()({nombre,primerApellido,segundoApellido,fechaNacimiento,sexo,telefono,emailContacto,consentimiento})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "40",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/alergias",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/alergias ()({sustancia,tipo,observaciones})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "38",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/consultas",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/consultas ()({citaId,motivo,notas,pesoKg,tallaCm,cinturaCm,caderaCm,porcentajeGrasa})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/invitacion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/invitacion ()({email})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "33",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/planes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/planes ()({nombre,consultaId,plantillaId})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "28",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/activar",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/activar ()({desde})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "27",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/copiar-dia",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/copiar-dia ()({origen,destinos:[{}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "26",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/duplicar",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/duplicar ()({comoPlantilla,pacienteId,nombre})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "29",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/plantillas",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/plantillas ()({nombre})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "https://nutrisaas.localhost:8553/api/suscripcion/solicitudes",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/suscripcion\/solicitudes ()({planId,comentario})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "24",
+							"uri": "https://nutrisaas.localhost:8553/api/admin/planes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/admin\/planes\/10 ()({nombre,precioMensual,maxPacientes,maxNutriologos,activo})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "https://nutrisaas.localhost:8553/api/catalogo/alimentos/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/catalogo\/alimentos\/10 ()({fuente,fuenteId,nombre,subgrupoId,gramosEquivalente,medidaCantidad,medidaUnidadId,energiaKcal100g,proteinaG100g,lipidosG100g,hidratosG100g})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "https://nutrisaas.localhost:8553/api/citas/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/citas\/10 ()({inicio,fin})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "https://nutrisaas.localhost:8553/api/consultorio",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/consultorio ()({nombre,telefono,direccion,zonaHoraria})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "https://nutrisaas.localhost:8553/api/consultorio/horarios",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/consultorio\/horarios ()([{diaSemana,horaInicio,horaFin}..])",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "https://nutrisaas.localhost:8553/api/nutriologos/yo",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/nutriologos\/yo ()({nombre,primerApellido,segundoApellido,cedulaProfesional,especialidad})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "https://nutrisaas.localhost:8553/api/paciente/registros/fecha",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/paciente\/registros\/fecha ()({pesoKg,cinturaCm,notas})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10 ()({nombre,primerApellido,segundoApellido,fechaNacimiento,sexo,telefono,emailContacto})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/expediente",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/expediente ()({antecedentesHeredofamiliares,antecedentesPatologicos,medicamentos,habitosAlimentarios,nivelActividad,objetivo})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10 ()({nombre,consultaId,formulaGeb,factorActividad,kcalObjetivo,proteinaPct,lipidosPct})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/distribucion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/distribucion ()({celdas:[{tiempoComida,subgrupoId,equivalentes}]})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/menu",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/menu ()({elementos:[{diaSemana,tiempoComida,alimentoId,equivalentes}]})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						}
+					],
+					"count": "91",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "37"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "106",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/activar",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/activar ()({email,codigo,password})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						},
+						{
+							"id": "107",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/login",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						},
+						{
+							"id": "105",
+							"uri": "https://nutrisaas.localhost:8553/api/auth/movil/login",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/auth\/movil\/login ()({email,password})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						}
+					],
+					"count": "3",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=email</p><p>userValue=zaproxy@example.com</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "76"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "98",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "DELETE ",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "https://nutrisaas.localhost:8553/api/pacientes/10/expediente",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/pacientes\/10\/expediente",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/distribucion",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/distribucion",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "96",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/menu",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/menu",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "97",
+							"uri": "https://nutrisaas.localhost:8553/api/planes/10/menu",
+							"nodeName": "https:\/\/nutrisaas.localhost:8553\/api\/planes\/10\/menu ()({elementos:[{diaSemana,tiempoComida,alimentoId,equivalentes}]})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "PUT ",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "6"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

@@ -1,0 +1,32 @@
+sequenceDiagram
+    actor N as Nutriologa (consultorio vencido)
+    participant W as Web (httpClient)
+    participant J as JwtAuthenticationFilter
+    participant F as SuscripcionFiltro
+    participant S as SituacionSuscripcionServiceImpl
+    participant K as Cache (Caffeine)
+    participant CA as CalculadoraSituacion
+    participant B as PostgreSQL
+    participant M as ModalSuscripcionVencida
+
+    N->>W: Guardar un paciente nuevo
+    W->>J: POST /api/pacientes (Bearer)
+    J->>F: autenticada como NUTRIOLOGO
+    F->>F: ruta no es /api/auth ni /api/suscripcion
+    F->>S: obtener(consultorioId)
+    S->>K: get(consultorioId)
+    alt no esta en cache
+        K->>S: calcular
+        S->>B: periodos no cancelados y consultorio
+        S->>CA: calcular(estado, periodos, hoy en su zona)
+        CA-->>S: situacion VENCIDA
+    end
+    S-->>F: EstadoSuscripcion (VENCIDA)
+    F->>F: metodo POST es escritura
+    F-->>W: 403 problem+json codigo SUSCRIPCION_VENCIDA
+    Note over F: El controlador y la base de datos nunca se tocan
+    W->>M: manejador registrado en el cliente HTTP
+    M-->>N: «No se puede guardar un paciente» y boton Ver mi suscripcion
+    N->>W: GET /api/pacientes
+    W->>F: Las lecturas (GET) pasan siempre
+    F-->>W: 200 los datos siguen consultables

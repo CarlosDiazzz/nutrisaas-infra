@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor A as Administrador
+    participant W as Web (RegistrarPagoModal)
+    participant C as AdminConsultoriosController
+    participant CS as ConsultoriosAdminServiceImpl
+    participant G as GestionSuscripcionServiceImpl
+    participant B as PostgreSQL
+    participant S as SituacionSuscripcionService
+    participant BI as Bitacora
+
+    A->>W: Plan, meses, monto, metodo y referencia
+    W->>C: POST /api/admin/consultorios/{id}/pagos
+    Note over C: @PreAuthorize ROLE_ADMIN
+    C->>CS: registrarPago(id, solicitud)
+    CS->>G: registrarPago(id, datos, adminId del JWT)
+    Note over G,B: Una sola transaccion
+    G->>B: SELECT consultorio FOR UPDATE (serializa pagos simultaneos)
+    G->>G: hoy segun la zona del consultorio
+    alt pagadoEl es futura
+        G-->>C: 400 «La fecha de pago no puede ser futura.»
+    end
+    G->>B: periodos no cancelados (ultimo fin)
+    G->>G: inicio = el mayor entre ultimo fin y hoy, fin = inicio mas N meses
+    G->>B: INSERT suscripciones [inicio, fin) (EXCLUDE evita traslapes)
+    G->>B: INSERT pagos_suscripcion
+    G->>S: invalidar(consultorioId) al terminar la transaccion
+    G-->>CS: periodo y pago
+    CS->>BI: ADMIN_REGISTRAR_PAGO con detalle (en su propia transaccion)
+    CS-->>C: PeriodoAdminResponse
+    C-->>W: 201 «01/12/2026 - 31/12/2026»
+    W-->>A: periodo nuevo en el historial

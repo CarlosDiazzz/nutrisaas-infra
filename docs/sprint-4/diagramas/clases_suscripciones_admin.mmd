@@ -1,0 +1,138 @@
+%%{init: {"flowchart": {"useMaxWidth": false}, "class": {"useMaxWidth": false}}}%%
+classDiagram
+    direction TB
+
+    class SuscripcionFiltro {
+        <<OncePerRequestFilter>>
+        -rechazoPara(peticion) ErrorConCodigoException
+        -esEscrituraNoExenta(metodo, ruta) boolean
+    }
+    class SituacionSuscripcionService {
+        <<interface>>
+        +obtener(consultorioId) EstadoSuscripcion
+        +invalidar(consultorioId)
+    }
+    class SituacionSuscripcionServiceImpl {
+        -Cache~Long,EstadoSuscripcion~ cache
+        -calcular(consultorioId) EstadoSuscripcion
+    }
+    class CalculadoraSituacion {
+        <<dominio puro>>
+        +calcular(id, estado, periodos, hoy)$ EstadoSuscripcion
+        -situacion(estado, vigente, dias)$ SituacionSuscripcion
+    }
+    class EstadoSuscripcion {
+        <<record>>
+        situacion
+        vence
+        diasRestantes
+        maxPacientes
+    }
+    class SituacionSuscripcion {
+        <<enum>>
+        PRUEBA
+        PRUEBA_POR_VENCER
+        AL_CORRIENTE
+        POR_VENCER
+        VENCIDA
+        SUSPENDIDO
+        +esSoloLectura() boolean
+    }
+    class GestionSuscripcionService {
+        <<interface>>
+        +registrarPago(consultorioId, pago, adminId) PeriodoConPago
+        +cambiarPlan(consultorioId, planId, pacientes) Suscripcion
+        +historial(consultorioId) List~PeriodoConPago~
+        +crearPlan(...) PlanSuscripcion
+    }
+    class Suscripcion {
+        <<periodo [inicio, fin)>>
+        fechaInicio
+        fechaFin
+        precioMensual
+        +rigeEl(dia) boolean
+        +esPrueba() boolean
+        +cancelar(instante)
+    }
+    class PagoSuscripcion {
+        monto
+        metodo
+        referencia
+        pagadoEl
+    }
+    class PlanSuscripcion {
+        nombre
+        precioMensual
+        maxPacientes
+        maxNutriologos
+        activo
+    }
+    class LimitesPlanService {
+        <<interface>>
+        +verificarAltaDePaciente(consultorioId, pacientesActivos)
+    }
+    class AvisoVencimientoService {
+        <<interface>>
+        +enviarPendientes() int
+    }
+
+    class AdminConsultoriosController {
+        <<ROLE_ADMIN>>
+        POST /pagos
+        POST /cambio-plan
+        POST /suspender
+        POST /reactivar
+    }
+    class ConsultoriosAdminService {
+        <<interface>>
+        +registrarPago(id, solicitud)
+        +cambiarPlan(id, solicitud)
+        +suspender(id, solicitud)
+        +reactivar(id)
+    }
+    class PlanesAdminService {
+        <<interface>>
+        +listar() +crear() +editar()
+    }
+    class ResumenAdminService {
+        <<interface>>
+        +resumen()
+        +consultoriosPorMes(meses)
+    }
+    class EstadisticasAdminRepository {
+        <<count(*) agregados>>
+    }
+    class BitacoraAdminService {
+        <<interface>>
+        +listar(pagina, tamano)
+    }
+    class Administrador {
+        <<entidad>>
+        usuarioId
+        nombre
+    }
+    class ArquitecturaAdminTest {
+        <<ArchUnit>>
+        admin no depende de modulos clinicos
+    }
+
+    SuscripcionFiltro --> SituacionSuscripcionService : consulta la situacion
+    SituacionSuscripcionServiceImpl ..|> SituacionSuscripcionService
+    SituacionSuscripcionServiceImpl --> CalculadoraSituacion : delega el calculo
+    CalculadoraSituacion --> EstadoSuscripcion : produce
+    EstadoSuscripcion --> SituacionSuscripcion
+    GestionSuscripcionService --> SituacionSuscripcionService : invalida la cache
+    Suscripcion "*" --> "1" PlanSuscripcion
+    PagoSuscripcion "1" --> "1" Suscripcion : periodo
+    GestionSuscripcionService --> Suscripcion
+    GestionSuscripcionService --> PagoSuscripcion
+    LimitesPlanService --> SituacionSuscripcionService : limite del plan
+    AvisoVencimientoService --> SituacionSuscripcionService
+
+    AdminConsultoriosController --> ConsultoriosAdminService
+    ConsultoriosAdminService --> GestionSuscripcionService : registrarPago, cambiarPlan
+    ConsultoriosAdminService --> BitacoraAdminService : deja rastro
+    PlanesAdminService --> GestionSuscripcionService : catalogo de planes
+    ResumenAdminService --> EstadisticasAdminRepository
+    Administrador ..> ConsultoriosAdminService : usuarioId del JWT
+    ArquitecturaAdminTest ..> ConsultoriosAdminService : vigila el modulo admin

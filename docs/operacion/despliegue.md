@@ -2,6 +2,8 @@
 
 Guía para llevar NutriSaaS a un servidor real: **Azure for Students** (máquina virtual Ubuntu), **dominio propio**, **Resend** para el correo y **Backblaze B2** para los respaldos. Los pasos con tu cuenta o tu llave los ejecutas tú; los comandos están listos para copiar.
 
+> **Despliegue de demostración real (7/12/2026):** para la entrega se desplegó en un VPS del equipo con un túnel de Cloudflare, no en Azure. Lo que se hizo, sus limitaciones y cómo operarlo está en [`despliegue-demo-vps.md`](despliegue-demo-vps.md).
+
 > Decisiones del equipo (2026-11-14): máquina virtual en Azure for Students; dominio propio (gratis con el GitHub Student Pack o comprado); SMTP con Resend; respaldos en Backblaze B2; sin teléfono Android en el equipo (sin prueba de push en Android).
 
 ## 1. Lo que necesitas antes
